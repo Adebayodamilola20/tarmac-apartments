@@ -1,0 +1,1128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tarmac Apartments</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+/* Tarmac Luxury Apartments: working prototype with sample data.
+   Tarmac's own colours: the crest's black and white, and the green of their portal button.
+   Every screen is fluid: phone, tablet, laptop and wide desktop. */
+:root{
+  color-scheme: light;
+  --ground:#F3F3F1; --surface:#FFFFFF; --line:#E5E5E2; --rule:#EFEFEC; --control:#CFCFCB;
+  --ink:#111111; --muted:#5D605C;
+  --black:#0F0F0F; --black-2:#1C1C1C; --black-line:#333333; --on-black:#FFFFFF; --on-black-muted:#A9A9A5;
+  --green:#17803F; --green-ink:#157A41; --green-soft:#E3F4E9;
+  --late-bg:#FFF2D6; --late-ink:#7E4706; --bad-bg:#FFE9E6; --bad-ink:#8A1C1C;
+  --font:"Archivo","Helvetica Neue",Arial,system-ui,sans-serif;
+  --ease-out:cubic-bezier(.23,1,.32,1); --ease-drawer:cubic-bezier(.32,.72,0,1);
+  --gutter:clamp(12px,3vw,28px);
+}
+html{ -webkit-tap-highlight-color:transparent; -webkit-text-size-adjust:100%; }
+body{ margin:0; background:var(--ground); color:var(--ink); font:16px/1.45 var(--font); font-variant-numeric:tabular-nums; overflow-x:hidden; }
+*{ box-sizing:border-box; }
+button,input,textarea,select{ font:inherit; color:inherit; }
+button{ touch-action:manipulation; cursor:pointer; }
+input,textarea,select{ font-size:16px; }
+:focus-visible{ outline:2px solid var(--green); outline-offset:2px; }
+svg.i{ width:20px; height:20px; flex:none; stroke:currentColor; fill:none; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+h1{ font-size:clamp(26px,2.6vw,34px); font-weight:750; letter-spacing:-.02em; line-height:1.1; margin:0 0 4px; }
+h2{ font-size:17px; font-weight:650; margin:0; }
+h3{ font-size:15px; font-weight:650; margin:0; }
+p{ margin:0; }
+.muted{ color:var(--muted); } .small{ font-size:14px; } .tiny{ font-size:13px; }
+
+/* ---------- demo bar (not part of the product) ---------- */
+.demo{ position:sticky; top:0; z-index:30; background:rgba(243,243,241,.92); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-bottom:1px solid var(--line); }
+.demo-in{ max-width:1400px; margin:0 auto; padding:10px var(--gutter); display:flex; align-items:center; gap:12px; }
+.demo-tag{ font-size:12px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--muted); white-space:nowrap; }
+.seg{ display:flex; gap:2px; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:3px; overflow-x:auto; scrollbar-width:none; flex:1; max-width:680px; }
+.seg::-webkit-scrollbar{ display:none; }
+.seg button{ flex:1; border:0; background:none; padding:8px 14px; border-radius:999px; font-size:14px; font-weight:550; color:var(--muted); white-space:nowrap; transition:background 160ms, color 160ms; }
+.seg button[aria-pressed="true"]{ background:var(--black); color:#fff; }
+.reset{ border:0; background:none; font-size:13px; color:var(--muted); text-decoration:underline; text-underline-offset:3px; white-space:nowrap; padding:6px; margin-left:auto; }
+@media (max-width:760px){ .demo-in{ flex-wrap:wrap; gap:8px; } .demo-tag{ order:1; flex:1; } .reset{ order:2; } .seg{ order:3; flex-basis:100%; max-width:none; } .seg button{ padding:8px 12px; } }
+
+/* ---------- app shell: sidebar on wide screens, top bar on small ---------- */
+.shell{ max-width:1400px; margin:0 auto; display:grid; grid-template-columns:244px minmax(0,1fr); gap:24px; padding:20px var(--gutter) 72px; align-items:start; }
+.side{ position:sticky; top:76px; background:var(--black); color:#fff; border-radius:24px; padding:18px 12px; min-width:0; }
+.brand{ display:flex; gap:10px; align-items:center; padding:0 8px 16px; border-bottom:1px solid var(--black-line); margin-bottom:10px; }
+.crest{ width:34px; height:34px; border-radius:50%; flex:none; }
+.word{ font-weight:800; font-stretch:110%; font-size:16px; letter-spacing:-.01em; line-height:1.15; }
+.word small{ display:block; font-weight:500; font-stretch:100%; font-size:12px; color:var(--on-black-muted); letter-spacing:0; }
+.nav{ display:grid; gap:2px; }
+.nav button{ display:flex; align-items:center; gap:12px; width:100%; border:0; background:none; color:var(--on-black-muted); padding:10px 12px; border-radius:12px; font-size:15px; font-weight:550; text-align:left; transition:background 140ms, color 140ms; white-space:nowrap; }
+.nav button svg{ width:18px; height:18px; }
+.nav button[aria-current="page"]{ background:#262626; color:#fff; }
+.badge{ margin-left:auto; background:var(--green); color:#fff; font-size:12px; font-weight:700; border-radius:999px; padding:1px 8px; }
+@media (hover:hover) and (pointer:fine){ .nav button:hover{ color:#fff; } }
+.who{ display:flex; gap:10px; align-items:center; margin-top:14px; padding:14px 8px 2px; border-top:1px solid var(--black-line); font-size:14px; }
+.who .av{ width:34px; height:34px; background:#262626; color:#fff; font-size:13px; }
+.who small{ display:block; color:var(--on-black-muted); font-size:12px; }
+main{ min-width:0; }
+@media (max-width:1023px){
+  .shell{ grid-template-columns:minmax(0,1fr); gap:14px; padding-top:12px; }
+  .side{ position:static; padding:10px; border-radius:20px; }
+  .brand{ border:0; margin:0; padding:4px 6px 10px; }
+  .who{ display:none; }
+  .nav{ display:flex; overflow-x:auto; scrollbar-width:none; }
+  .nav::-webkit-scrollbar{ display:none; }
+  .nav button{ width:auto; padding:9px 12px; font-size:14px; }
+  .nav button svg{ display:none; }
+  .nav.one{ display:none; }
+  .nav.one + .who, .side:has(.nav.one) .brand{ padding-bottom:4px; }
+}
+
+/* ---------- layout pieces ---------- */
+.pagehead{ display:flex; align-items:flex-end; justify-content:space-between; gap:12px 16px; margin:4px 0 16px; flex-wrap:wrap; }
+.date{ color:var(--muted); }
+.grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr)); gap:14px; margin-top:14px; align-items:start; }
+.grid.two{ grid-template-columns:repeat(auto-fill,minmax(min(100%,460px),1fr)); }
+.card{ background:var(--surface); border:1px solid var(--line); border-radius:22px; padding:18px 20px; min-width:0; }
+.stack-gap > * + *{ margin-top:14px; }
+.head{ display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:4px; min-height:32px; }
+.count{ font-size:14px; color:var(--muted); font-weight:500; white-space:nowrap; }
+.btnrow{ display:flex; flex-wrap:wrap; gap:8px; }
+
+/* KPI strips: 1px gaps draw the dividers, so they stay right however the row wraps */
+.kpis{ display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1px; background:var(--rule); border:1px solid var(--line); border-radius:22px; overflow:hidden; }
+.kpis > div{ background:var(--surface); padding:16px 20px; min-width:0; }
+.kpis b{ display:block; font-size:clamp(24px,2.2vw,30px); font-weight:750; letter-spacing:-.02em; line-height:1.15; overflow-wrap:anywhere; }
+.kpis span{ font-size:14px; color:var(--muted); }
+main{ container-type:inline-size; }
+.kpis.k5{ grid-template-columns:repeat(5,minmax(0,1fr)); }
+.kpis.k6{ grid-template-columns:repeat(3,minmax(0,1fr)); }
+@container (max-width:860px){ .kpis.k5{ grid-template-columns:repeat(2,minmax(0,1fr)); } .kpis.k5 > div:last-child{ grid-column:1/-1; } }
+@container (max-width:820px){ .kpis.k4{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@container (max-width:620px){ .kpis, .kpis.k6{ grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@container (max-width:420px){ .kpis, .kpis.k4, .kpis.k5, .kpis.k6{ grid-template-columns:minmax(0,1fr); } }
+.hero{ background:var(--black); color:var(--on-black); border-radius:26px; padding:clamp(18px,2.5vw,28px); }
+.hero .muted{ color:var(--on-black-muted); }
+.hero-top{ display:flex; align-items:flex-end; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+.big{ font-size:clamp(48px,6vw,72px); font-weight:800; font-stretch:105%; letter-spacing:-.03em; line-height:1; }
+.big span{ font-size:.45em; color:var(--on-black-muted); font-weight:700; }
+.meter{ height:6px; border-radius:6px; background:#2B2B2B; margin:16px 0 18px; overflow:hidden; }
+.meter i{ display:block; height:100%; background:var(--green); border-radius:6px; transition:width 500ms var(--ease-out); }
+.hero .kpis{ background:var(--black-line); border-color:var(--black-line); border-radius:18px; }
+.hero .kpis > div{ background:var(--black-2); }
+.hero .kpis span{ color:var(--on-black-muted); }
+
+.row{ display:flex; align-items:center; gap:12px; min-height:58px; padding:10px 0; border-top:1px solid var(--rule); flex-wrap:wrap; }
+.head + .row, .rows > .row:first-child{ border-top:0; }
+.row .main{ flex:1 1 180px; min-width:0; }
+.row .t{ font-weight:600; overflow-wrap:anywhere; }
+.row .s{ font-size:14px; color:var(--muted); overflow-wrap:anywhere; }
+.row .end{ display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-left:auto; }
+.tap{ width:calc(100% + 16px); margin:0 -8px; padding:10px 8px; border-radius:14px; background:none; border:0; border-top:1px solid var(--rule); text-align:left; transition:background 140ms; }
+.tap[aria-current="true"]{ background:var(--ground); }
+.head + .tap{ border-top:0; }
+.av{ width:42px; height:42px; border-radius:50%; background:var(--ground); display:grid; place-items:center; font-weight:700; font-size:14px; flex:none; color:var(--ink); }
+.av.dark{ background:var(--black); color:#fff; }
+.pill{ flex:none; white-space:nowrap; font-size:13px; font-weight:600; padding:4px 10px; border-radius:999px; display:inline-block; }
+.pill.ok{ background:var(--green-soft); color:var(--green-ink); }
+.pill.late{ background:var(--late-bg); color:var(--late-ink); }
+.pill.bad{ background:var(--bad-bg); color:var(--bad-ink); }
+.pill.idle{ background:var(--rule); color:var(--muted); }
+.pill.dark{ background:var(--black); color:#fff; }
+.empty{ color:var(--muted); font-size:15px; padding:10px 0 4px; }
+.note{ display:flex; gap:8px; align-items:flex-start; font-size:13px; color:var(--muted); background:var(--ground); border-radius:12px; padding:10px 12px; margin-top:12px; }
+.note svg{ width:16px; height:16px; margin-top:1px; }
+.owe{ color:var(--late-ink); font-weight:700; }
+
+.btn{ display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:48px; padding:0 20px; border-radius:999px; border:0; font-weight:650; font-size:16px; transition:transform 120ms var(--ease-out), background 140ms, opacity 140ms; white-space:nowrap; }
+.btn:active{ transform:scale(.97); }
+.btn:disabled{ opacity:.4; cursor:not-allowed; transform:none; }
+.btn.go{ background:var(--green); color:#fff; }
+.btn.dark{ background:var(--black); color:#fff; }
+.btn.plain{ background:var(--surface); color:var(--ink); border:1px solid var(--control); }
+.btn.sm{ min-height:36px; padding:0 14px; font-size:14px; }
+.btn.wide{ width:100%; }
+@media (hover:hover) and (pointer:fine){ .btn.go:not(:disabled):hover{ background:#1A8F47; } .btn.dark:not(:disabled):hover{ background:#262626; } .btn.plain:not(:disabled):hover{ border-color:var(--muted); } .tap:hover{ background:#F7F7F5; } }
+
+.aptlist{ display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,170px),1fr)); gap:0 20px; }
+.apt{ display:flex; align-items:center; justify-content:space-between; gap:8px; padding:11px 0; border-top:1px solid var(--rule); white-space:nowrap; font-size:14px; }
+.dot{ width:9px; height:9px; border-radius:50%; flex:none; display:inline-block; margin-right:6px; }
+.dot.occ{ background:var(--black); } .dot.ready{ background:var(--green); } .dot.clean{ background:#D69A2D; } .dot.maint{ background:#C0392B; }
+.legend{ display:flex; gap:14px; flex-wrap:wrap; font-size:13px; color:var(--muted); margin-top:12px; }
+
+/* tables: full table on wide screens, stacked rows on narrow */
+.scrollx{ overflow-x:auto; }
+.tbl{ width:100%; border-collapse:collapse; font-size:15px; }
+.tbl th{ text-align:left; font-size:13px; font-weight:600; color:var(--muted); padding:8px 10px; border-bottom:1px solid var(--line); white-space:nowrap; }
+.tbl td{ padding:12px 10px; border-bottom:1px solid var(--rule); vertical-align:middle; }
+.tbl tr:last-child td{ border-bottom:0; }
+.tbl td.r, .tbl th.r{ text-align:right; }
+.tbl .acts{ display:flex; gap:6px; justify-content:flex-end; flex-wrap:wrap; }
+.ref{ font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13px; color:var(--muted); }
+@media (max-width:760px){
+  .tbl.stack thead{ display:none; }
+  .tbl.stack, .tbl.stack tbody, .tbl.stack tr, .tbl.stack td{ display:block; width:100%; }
+  .tbl.stack tr{ padding:12px 0; border-bottom:1px solid var(--rule); }
+  .tbl.stack tr:last-child{ border-bottom:0; }
+  .tbl.stack td{ border:0; padding:2px 0; text-align:left !important; }
+  .tbl.stack .acts{ justify-content:flex-start; margin-top:8px; }
+  .tbl.stack td[data-l]::before{ content:attr(data-l) ": "; color:var(--muted); font-size:14px; }
+}
+.tabs{ display:inline-flex; gap:2px; background:var(--surface); border:1px solid var(--line); border-radius:999px; padding:3px; max-width:100%; overflow-x:auto; scrollbar-width:none; }
+.tabs button{ border:0; background:none; padding:7px 14px; border-radius:999px; font-size:14px; font-weight:550; color:var(--muted); white-space:nowrap; }
+.tabs button[aria-pressed="true"]{ background:var(--black); color:#fff; }
+.search{ width:100%; max-width:340px; height:44px; border:1px solid var(--control); border-radius:999px; padding:0 18px; background:var(--surface); }
+
+/* availability calendar */
+.calwrap{ overflow-x:auto; margin:4px -20px -6px; padding:0 20px 6px; }
+.cal{ min-width:860px; }
+.calrow{ display:grid; grid-template-columns:160px repeat(14, minmax(46px,1fr)); align-items:center; min-height:44px; }
+.calrow + .calrow{ border-top:1px solid var(--rule); }
+.calrow .lab{ grid-row:1; grid-column:1; font-size:14px; font-weight:600; padding-right:8px; }
+.calrow .lab small{ display:block; font-weight:400; color:var(--muted); font-size:12px; }
+.calrow .day{ grid-row:1; height:44px; border:0; border-left:1px solid var(--rule); background:none; padding:0; }
+.calrow .day.wk{ background:#FAFAF7; }
+.calrow .day.free{ cursor:pointer; }
+@media (hover:hover){ .calrow .day.free:hover{ background:var(--green-soft); } }
+.calrow.headrow .day{ font-size:12px; color:var(--muted); text-align:center; line-height:1.15; padding-top:6px; cursor:default; }
+.calrow.headrow .day b{ display:block; font-size:15px; color:var(--ink); }
+.calrow.headrow .day.today b{ color:var(--green-ink); }
+.bar{ grid-row:1; height:30px; margin:0 3px; border-radius:9px; background:var(--black); color:#fff; font-size:12px; font-weight:600; padding:0 9px; display:flex; align-items:center; overflow:hidden; white-space:nowrap; z-index:1; pointer-events:none; }
+.bar.in{ background:var(--green); }
+.bar.cont-l{ border-top-left-radius:0; border-bottom-left-radius:0; margin-left:0; }
+.bar.cont-r{ border-top-right-radius:0; border-bottom-right-radius:0; margin-right:0; }
+
+.prog{ height:5px; background:var(--rule); border-radius:5px; overflow:hidden; margin-top:6px; width:min(160px,100%); }
+.prog i{ display:block; height:100%; background:var(--green); }
+.setrow{ display:flex; align-items:center; justify-content:space-between; gap:10px 14px; padding:14px 0; border-top:1px solid var(--rule); flex-wrap:wrap; }
+.setrow:first-of-type{ border-top:0; }
+.setrow > div:first-child{ flex:1 1 200px; }
+.toggle{ width:48px; height:28px; border-radius:999px; border:0; background:var(--control); position:relative; flex:none; transition:background 160ms; }
+.toggle::after{ content:""; position:absolute; top:3px; left:3px; width:22px; height:22px; border-radius:50%; background:#fff; transition:transform 200ms var(--ease-out); box-shadow:0 1px 2px rgba(0,0,0,.2); }
+.toggle[aria-checked="true"]{ background:var(--green); }
+.toggle[aria-checked="true"]::after{ transform:translateX(20px); }
+.num{ width:120px; height:40px; border:1px solid var(--control); border-radius:10px; padding:0 10px; text-align:right; background:var(--surface); }
+.rates{ display:flex; gap:8px; flex-wrap:wrap; }
+.rates label{ font-size:12px; color:var(--muted); display:grid; gap:2px; }
+
+/* housekeeper: list + checklist side by side on wide screens, one at a time on small */
+.md{ display:grid; grid-template-columns:minmax(0,400px) minmax(0,1fr); gap:14px; align-items:start; }
+.md .back{ display:none; }
+@media (max-width:899px){
+  .md{ grid-template-columns:minmax(0,1fr); }
+  .md.open .md-list{ display:none; }
+  .md:not(.open) .md-detail{ display:none; }
+  .md .back{ display:inline-flex; }
+}
+.chips{ display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+.chip{ border:1px solid var(--line); background:var(--surface); border-radius:999px; padding:7px 14px; font-size:14px; font-weight:550; color:var(--muted); }
+.chip[aria-pressed="true"]{ background:var(--black); border-color:var(--black); color:#fff; }
+.check{ display:flex; align-items:center; gap:14px; width:100%; min-height:56px; padding:10px 4px; border:0; border-top:1px solid var(--rule); background:none; text-align:left; font-size:16px; }
+.check:first-of-type{ border-top:0; }
+.box{ width:28px; height:28px; border-radius:9px; border:2px solid var(--control); display:grid; place-items:center; flex:none; transition:background 140ms, border-color 140ms; }
+.box svg{ width:16px; height:16px; stroke:#fff; stroke-width:3; opacity:0; transition:opacity 120ms; }
+.check[aria-checked="true"] .box{ background:var(--green); border-color:var(--green); }
+.check[aria-checked="true"] .box svg{ opacity:1; }
+.check[aria-checked="true"] .lbl{ color:var(--muted); text-decoration:line-through; text-decoration-color:var(--control); }
+.back{ align-items:center; gap:6px; border:0; background:none; color:var(--muted); font-size:15px; padding:8px 0; }
+.actions{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr)); gap:10px; }
+
+/* ---------- guest website ---------- */
+.site{ background:var(--surface); min-height:100vh; }
+.site-nav{ max-width:1200px; margin:0 auto; display:flex; align-items:center; gap:10px; padding:16px var(--gutter); }
+.site-nav .word small{ color:var(--muted); }
+.site-hero{ background:var(--black); color:#fff; }
+.site-hero-in{ max-width:1200px; margin:0 auto; padding:clamp(36px,7vw,72px) var(--gutter) clamp(28px,5vw,48px); }
+.site-hero h1{ font-size:clamp(36px,6vw,68px); font-weight:800; font-stretch:105%; letter-spacing:-.03em; line-height:1; max-width:12ch; margin-bottom:14px; }
+.site-hero p{ color:var(--on-black-muted); max-width:46ch; font-size:17px; }
+.finder{ margin-top:28px; background:#fff; color:var(--ink); border-radius:22px; padding:10px; display:grid; grid-template-columns:1fr 1fr auto; gap:8px; max-width:760px; }
+.finder label{ display:block; padding:8px 12px; border-radius:14px; background:var(--ground); min-width:0; }
+.finder label span{ display:block; font-size:12px; font-weight:600; color:var(--muted); }
+.finder input{ border:0; background:none; width:100%; padding:2px 0; font-weight:600; min-width:0; }
+.site-body{ max-width:1200px; margin:0 auto; padding:28px var(--gutter) 72px; }
+.site-body.narrow{ max-width:620px; }
+.units{ display:grid; grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr)); gap:16px; margin-top:16px; }
+.unit{ border:1px solid var(--line); border-radius:22px; overflow:hidden; background:#fff; display:flex; flex-direction:column; }
+.unit .ph{ aspect-ratio:16/10; background:linear-gradient(160deg,#1E1E1E,#0F0F0F); color:#fff; display:flex; align-items:flex-end; padding:16px; position:relative; }
+.unit .ph b{ font-size:44px; font-weight:800; letter-spacing:-.03em; line-height:1; }
+.unit .ph small{ position:absolute; top:14px; right:14px; font-size:11px; color:var(--on-black-muted); }
+.unit .bd{ padding:16px; display:flex; flex-direction:column; gap:4px; flex:1; }
+.unit .price{ margin-top:auto; padding-top:12px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; }
+.steps{ display:flex; gap:8px; font-size:13px; color:var(--muted); margin-bottom:14px; }
+.steps b{ color:var(--ink); }
+@media (max-width:640px){ .finder{ grid-template-columns:1fr 1fr; } .finder .btn{ grid-column:1/-1; } }
+
+/* ---------- forms & sheet ---------- */
+.field{ display:block; margin-top:12px; }
+.field > span{ display:block; font-size:13px; font-weight:600; color:var(--muted); margin-bottom:6px; }
+.field input, .field select, .field textarea{ width:100%; height:48px; border:1px solid var(--control); border-radius:12px; padding:0 14px; background:var(--surface); }
+.field textarea{ height:88px; padding:12px 14px; resize:vertical; }
+.f2{ display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr)); gap:0 12px; }
+.msg{ border-radius:14px; padding:12px 14px; font-size:14px; margin-top:14px; }
+.msg.ok{ background:var(--green-soft); color:var(--green-ink); }
+.msg.bad{ background:var(--bad-bg); color:var(--bad-ink); }
+.msg.warn{ background:var(--late-bg); color:var(--late-ink); }
+.msg b{ font-weight:700; }
+.alts{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+.alts button{ border:1px solid currentColor; background:none; color:inherit; border-radius:999px; padding:4px 10px; font-size:13px; font-weight:600; }
+.sum{ display:flex; justify-content:space-between; gap:12px; padding:6px 0; font-size:15px; }
+.sum.total{ border-top:1px solid var(--line); margin-top:6px; padding-top:12px; font-weight:700; font-size:17px; }
+.sum.good{ color:var(--green-ink); font-weight:650; }
+.scrim{ position:fixed; inset:0; background:rgba(15,15,15,.42); z-index:50; display:flex; align-items:center; justify-content:center; padding:16px; opacity:0; transition:opacity 200ms ease; }
+.scrim.on{ opacity:1; }
+.sheet{ background:var(--surface); width:100%; max-width:540px; max-height:calc(100vh - 32px); max-height:calc(100dvh - 32px); overflow:auto; border-radius:26px; padding:22px 22px 20px; transform:translateY(12px) scale(.98); transition:transform 260ms var(--ease-out); }
+.scrim.on .sheet{ transform:none; }
+.sheet .x{ float:right; border:0; background:var(--ground); width:36px; height:36px; border-radius:50%; display:grid; place-items:center; margin:0 0 8px 8px; }
+.sheet h2{ font-size:21px; margin-bottom:2px; }
+.sheet .foot{ display:flex; gap:10px; margin-top:18px; flex-wrap:wrap; }
+.sheet .foot .btn{ flex:1 1 140px; }
+@media (max-width:640px){
+  .scrim{ align-items:flex-end; padding:0; }
+  .sheet{ border-radius:26px 26px 0 0; max-height:92vh; max-height:92dvh; transform:translateY(100%); transition:transform 320ms var(--ease-drawer); padding-bottom:calc(20px + env(safe-area-inset-bottom)); }
+}
+.toast{ position:fixed; left:50%; bottom:24px; z-index:60; transform:translate(-50%,20px); opacity:0; background:var(--black); color:#fff; border-radius:16px; padding:12px 16px; font-size:15px; width:max-content; max-width:min(560px,calc(100vw - 32px)); box-shadow:0 10px 30px rgba(0,0,0,.18); transition:opacity 200ms, transform 260ms var(--ease-out); pointer-events:none; }
+.toast.on{ opacity:1; transform:translate(-50%,0); }
+.toast small{ display:block; color:var(--on-black-muted); font-size:13px; margin-top:2px; }
+@media (prefers-reduced-motion:reduce){ *{ transition-duration:1ms !important; } }
+</style>
+</head>
+<body>
+<div id="demo"></div>
+<div id="app"></div>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const CREST = "data:image/png;base64,__CREST__";
+const TZ = "Africa/Lagos";
+const KEY = "tarmac-apartments-demo-v2";
+const TEST_PHONE = "0903 295 0785";
+
+/* ---------- dates & formatting ---------- */
+const ymd = d => new Intl.DateTimeFormat("en-CA",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit"}).format(d);
+const TODAY = ymd(new Date());
+const addDays = (s,n) => { const d = new Date(s+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); };
+const nightsOf = (a,b) => Math.round((new Date(b+"T12:00:00Z") - new Date(a+"T12:00:00Z"))/864e5);
+const fd = s => new Date(s+"T12:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"short",timeZone:"UTC"});
+const fdw = s => new Date(s+"T12:00:00Z").toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",timeZone:"UTC"});
+const longDate = () => new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:TZ});
+const tm = iso => new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"numeric",minute:"2-digit",hour12:true}).format(new Date(iso)).replace(/\s/g,"").toLowerCase();
+const isoAt = (day,h,m) => new Date(day+"T"+String(h).padStart(2,"0")+":"+String(m).padStart(2,"0")+":00+01:00").toISOString();
+const nowIso = () => new Date().toISOString();
+const dayOf = iso => ymd(new Date(iso));
+const isToday = iso => dayOf(iso) === TODAY;
+const monthOf = s => s.slice(0,7);
+const isWknd = d => { const w = new Date(d+"T12:00:00Z").getUTCDay(); return w===5 || w===6; }; // Friday & Saturday nights
+const N = n => (n<0?"−":"") + "₦" + Math.abs(Math.round(n)).toLocaleString("en-NG");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const initials = n => n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const greeting = () => { const h = +new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"numeric",hour12:false}).format(new Date()); return h<12?"Good morning":h<17?"Good afternoon":"Good evening"; };
+const num = v => Math.max(0, parseInt(String(v||"").replace(/\D/g,""))||0);
+
+/* ---------- icons ---------- */
+const P = {
+  today:'<rect x="3" y="4" width="18" height="17" rx="3"/><path d="M3 9h18M8 2v4M16 2v4"/>',
+  res:'<path d="M8 2v4M16 2v4"/><rect x="3" y="4" width="18" height="17" rx="3"/><path d="m9 15 2 2 4-4"/>',
+  apt:'<path d="M4 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16M16 9h2a2 2 0 0 1 2 2v10M2 21h20M8 7h4M8 11h4M8 15h4"/>',
+  guests:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M16 4a4 4 0 0 1 0 8M22 21a7 7 0 0 0-4-6.3"/>',
+  hk:'<path d="M12 3v7M7 10h10l1 4H6zM6 14l-1 7h14l-1-7"/>',
+  pay:'<rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/>',
+  exp:'<path d="M6 2h12v20l-3-2-3 2-3-2-3 2zM9 7h6M9 11h6M9 15h4"/>',
+  rep:'<path d="M3 3v18h18M8 16v-5M13 16V8M18 16v-9"/>',
+  staff:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+  ok:'<circle cx="12" cy="12" r="9"/><path d="m8 12 3 3 5-6"/>',
+  log:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', x:'<path d="M6 6l12 12M18 6 6 18"/>', check:'<path d="m5 12 5 5 9-10"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', back:'<path d="m15 18-6-6 6-6"/>',
+  shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/>',
+};
+const ic = k => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${P[k]}</svg>`;
+
+/* ---------- sample data ---------- */
+const CHECKOUT_LIST = ["Change bed sheets and pillowcases","Clean and disinfect the bathroom","Clean the kitchen and appliances","Clean floors and surfaces","Dust furniture and fittings","Remove rubbish","Replace toiletries and consumables","Check towels and linen","Check for damage or missing items"];
+const REFRESH_LIST = ["Make the beds","Clean the bathroom","Empty rubbish bins","Replace towels and toiletries","Wipe visible surfaces"];
+const SOURCES = ["WhatsApp","Phone","Walk-in","Website","Airbnb","Booking.com"];
+const EXP_CATS = ["Utilities","Diesel","Housekeeping","Laundry","Maintenance","Staff","Security","Guest supplies","Administration"];
+
+function seed(){
+  const T = TODAY, d = n => addDays(T,n);
+  const apts = [
+    {id:"A1",name:"Apartment 1",type:"Studio",rate:55000,wknd:65000,state:"ready"},
+    {id:"A2",name:"Apartment 2",type:"Studio",rate:55000,wknd:65000,state:"ready"},
+    {id:"A3",name:"Apartment 3",type:"1 bedroom",rate:80000,wknd:95000,state:"ready"},
+    {id:"A4",name:"Apartment 4",type:"1 bedroom",rate:80000,wknd:95000,state:"cleaning"},
+    {id:"A5",name:"Apartment 5",type:"1 bedroom",rate:80000,wknd:95000,state:"ready"},
+    {id:"A6",name:"Apartment 6",type:"1 bedroom",rate:80000,wknd:95000,state:"ready"},
+    {id:"A7",name:"Apartment 7",type:"2 bedroom",rate:130000,wknd:150000,state:"ready"},
+    {id:"A8",name:"Penthouse",type:"3 bedroom",rate:180000,wknd:210000,state:"ready"},
+  ];
+  const cost = (a,from,to) => { const ap = apts.find(x=>x.id===a); let s = 0; for (let x=from; x<to; x=addDays(x,1)) s += isWknd(x)?ap.wknd:ap.rate; return s; };
+  const guests = [
+    ["G1","Chinedu Eze","0803 412 7781"],["G2","Amaka Obi","0806 220 1934"],["G3","Tunde Bakare","0812 557 0042"],
+    ["G4","Kemi Adeyemi","0809 773 6610"],["G5","Ibrahim Musa","0703 118 4495"],["G6","Funke Alade","0816 940 2287"],
+    ["G7","David Okon","0805 661 3070"],["G8","Zainab Sule","0810 482 9953"],["G9","Emeka Nwosu","0802 335 7718"],
+    ["G10","Halima Bello","0807 004 5521"],["G11","Segun Ojo","0813 290 6634"],
+  ].map(([id,name,phone]) => ({id,name,phone,idType:"",idNo:""}));
+  const R = (ref,g,a,from,to,status,src,extra=0) => ({ref,guest:g,apt:a,from,to,status,source:src,extra,created:isoAt(addDays(from,-5),10,0),caution:status==="in"?50000:0,cautionState:status==="in"?"held":""});
+  const res = [
+    R("TLA-1034","G11","A2",d(-20),d(-17),"out","WhatsApp"),
+    R("TLA-1035","G3","A6",d(-16),d(-13),"cancelled","Booking.com"),
+    R("TLA-1036","G10","A7",d(-14),d(-11),"out","Airbnb"),
+    R("TLA-1037","G11","A3",d(-12),d(-8),"out","Phone"),
+    R("TLA-1038","G2","A1",d(-9),d(-6),"out","Walk-in"),
+    R("TLA-1039","G9","A8",d(-7),d(-5),"out","Website"),
+    R("TLA-1040","G10","A4",d(-4),d(0),"out","WhatsApp"),
+    R("TLA-1041","G1","A1",d(-2),d(1),"in","Website"),
+    R("TLA-1042","G2","A3",d(-1),d(3),"in","Phone"),
+    R("TLA-1043","G3","A5",d(-3),d(0),"in","Walk-in"),
+    R("TLA-1044","G4","A7",d(-4),d(0),"in","Airbnb",15000),
+    R("TLA-1045","G5","A2",d(0),d(2),"booked","Website"),
+    R("TLA-1046","G6","A6",d(0),d(5),"booked","WhatsApp"),
+    R("TLA-1047","G7","A8",d(-1),d(2),"in","Booking.com"),
+    R("TLA-1048","G8","A4",d(1),d(4),"booked","Website"),
+    R("TLA-1049","G9","A3",d(3),d(6),"booked","Phone"),
+  ];
+  res.forEach(r => { if (r.status==="out"){ r.caution = 50000; r.cautionState = "refunded"; } });
+  const pays = [];
+  const pay = (ref,amount,method,day,h) => pays.push({id:"P"+(pays.length+1),ref,amount,method,at:isoAt(day,h,15)});
+  res.forEach(r => {
+    const t = cost(r.apt,r.from,r.to) + r.extra;
+    if (r.ref==="TLA-1042") pay(r.ref,170000,"Transfer",r.from,15);
+    else if (r.ref==="TLA-1044") pay(r.ref,t-65000,"POS",r.from,14);
+    else if (r.ref==="TLA-1046") pay(r.ref,200000,"Transfer",d(-2),11);
+    else if (r.ref==="TLA-1048") pay(r.ref,t,"Online",d(-3),20);
+    else if (r.ref==="TLA-1049" || r.ref==="TLA-1035") {}
+    else if (r.ref==="TLA-1045") pay(r.ref,t,"Online",d(-1),21);
+    else pay(r.ref,t,["Transfer","POS","Online"][r.ref.charCodeAt(7)%3],r.from,14);
+  });
+  pays.push({id:"P99",ref:"TLA-1042",amount:80000,method:"Transfer",at:isoAt(T,9,40)});
+  const tasks = [
+    {id:"T1",apt:"A4",kind:"Checkout clean",who:"hk2",items:CHECKOUT_LIST.map((t,i)=>({t,done:i<4})),status:"doing",at:isoAt(T,9,10)},
+    {id:"T2",apt:"A1",kind:"Daily clean",who:"hk1",items:REFRESH_LIST.map(t=>({t,done:false})),status:"todo",at:isoAt(T,8,0)},
+    {id:"T3",apt:"A8",kind:"Daily clean",who:"hk1",items:REFRESH_LIST.map(t=>({t,done:true})),status:"done",at:isoAt(T,8,0),doneAt:isoAt(T,10,5)},
+    {id:"T4",apt:"A3",kind:"Daily clean",who:"hk2",items:REFRESH_LIST.map(t=>({t,done:false})),status:"todo",at:isoAt(T,8,0)},
+  ];
+  const staff = [
+    {id:"dir",name:"The Director",role:"Director",access:"Sees everything, from anywhere. Approves large expenses."},
+    {id:"ops",name:"Ngozi Daniel",role:"Operations Manager",access:"Runs bookings, guests, payments, housekeeping, expenses and reports"},
+    {id:"hk1",name:"Blessing Audu",role:"Housekeeper",access:"Sees only their own cleaning jobs"},
+    {id:"hk2",name:"Grace Pam",role:"Housekeeper",access:"Sees only their own cleaning jobs"},
+    {id:"sec1",name:"Musa Danjuma",role:"Security (day)",access:"Logs arrivals, departures, visitors, vehicles and incidents"},
+    {id:"sec2",name:"Samuel Gyang",role:"Security (night)",access:"Logs arrivals, departures, visitors, vehicles and incidents"},
+  ];
+  const log = [
+    {id:"L0",kind:"Handover",text:"Quiet night. Gate light near Apartment 6 is flickering. Penthouse guest came back at 1:10am.",who:"sec2",at:isoAt(T,6,55)},
+    {id:"L1",kind:"Shift",text:"Started day shift",who:"sec1",at:isoAt(T,7,0)},
+    {id:"L2",kind:"Departure",text:"Kemi Adeyemi went out (Apartment 7)",who:"sec1",at:isoAt(T,8,20),ref:"TLA-1044"},
+    {id:"L3",kind:"Visitor",text:"Peter Ali visiting Apartment 8 · delivery",who:"sec1",at:isoAt(T,9,55),visitor:"Peter Ali",out:isoAt(T,10,5)},
+    {id:"L4",kind:"Vehicle",text:"ABC 123 XY · Toyota Camry · Apartment 3 guest",who:"sec1",at:isoAt(T,10,30)},
+  ];
+  const exps = [
+    {id:"E1",cat:"Diesel",what:"Generator diesel, 400 litres",amount:180000,day:d(-6),status:"approved"},
+    {id:"E2",cat:"Guest supplies",what:"Toiletries and drinking water",amount:46500,day:d(-4),status:"approved"},
+    {id:"E3",cat:"Administration",what:"Internet subscription",amount:35000,day:d(-10),status:"approved"},
+    {id:"E4",cat:"Maintenance",what:"Plumber: Apartment 3 shower",amount:22000,day:d(-2),status:"approved"},
+    {id:"E5",cat:"Laundry",what:"Laundry service, 3 bags",amount:18000,day:d(-1),status:"approved"},
+    {id:"E6",cat:"Maintenance",what:"Replace AC unit in Apartment 7",amount:185000,day:T,status:"pending"},
+  ];
+  const acts = [
+    {who:"ops",text:"Recorded ₦80,000 from Amaka Obi",at:isoAt(T,9,40)},
+    {who:"hk1",text:"Finished cleaning Penthouse",at:isoAt(T,10,5)},
+    {who:"hk2",text:"Started cleaning Apartment 4",at:isoAt(T,9,10)},
+    {who:"sec1",text:"Logged a vehicle for Apartment 3",at:isoAt(T,10,30)},
+  ];
+  const msgs = [
+    {to:"Guest · Funke Alade",text:"Hi Funke, your Apartment 6 stay starts today. Check-in is from 2:00pm.",at:isoAt(T,8,0)},
+    {to:"Guest · Ibrahim Musa",text:"Hi Ibrahim, your Apartment 2 stay starts today. Check-in is from 2:00pm.",at:isoAt(T,8,0)},
+  ];
+  return {day:T,apts,guests,res,pays,tasks,staff,log,exps,acts,msgs,seq:1050,
+    rules:{fullPayFirst:true,caution:50000,approvalLimit:100000,checkIn:"2:00pm",checkOut:"12:00 noon"}};
+}
+
+/* ---------- state ---------- */
+let S;
+try { S = JSON.parse(localStorage.getItem(KEY)||"null"); } catch(e){ S = null; }
+if (!S || S.day !== TODAY) S = seed();
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch(e){} };
+const DEFAULT_PAGE = {director:"overview", manager:"today", housekeeper:"jobs", security:"gate", site:""};
+let V = { role:"director", page:"overview", hk:"hk1", task:null, resTab:"upcoming", repTab:"week", q:"", site:{step:"search",from:addDays(TODAY,1),to:addDays(TODAY,3),apt:null,ref:null} };
+try { const r = sessionStorage.getItem(KEY+"-view"); if (r) Object.assign(V, JSON.parse(r)); } catch(e){}
+try { const h = new URLSearchParams(location.hash.slice(1)); if (h.get("role")){ V.role = h.get("role"); V.page = DEFAULT_PAGE[V.role]; } if (h.get("page")) V.page = h.get("page"); if (h.get("hk")) V.hk = h.get("hk"); if (h.get("task")) V.task = h.get("task"); } catch(e){}
+const saveView = () => { try { sessionStorage.setItem(KEY+"-view", JSON.stringify({role:V.role,page:V.page,hk:V.hk,repTab:V.repTab})); } catch(e){} };
+
+/* ---------- derived ---------- */
+const apt = id => S.apts.find(a=>a.id===id);
+const guest = id => S.guests.find(g=>g.id===id);
+const staff = id => S.staff.find(s=>s.id===id);
+const resv = ref => S.res.find(r=>r.ref===ref);
+const first = n => n.split(" ")[0];
+const short = n => n.replace("Apartment","Apt");
+const nightRate = (a,d) => isWknd(d) ? apt(a).wknd : apt(a).rate;
+const stayCost = (a,from,to) => { let s = 0; for (let d=from; d<to; d=addDays(d,1)) s += nightRate(a,d); return s; };
+const resTotal = r => stayCost(r.apt,r.from,r.to) + (r.extra||0);
+const resPaid = r => S.pays.filter(p=>p.ref===r.ref).reduce((s,p)=>s+p.amount,0);
+const resBal = r => r.status==="cancelled" ? 0 : Math.max(0, resTotal(r) - resPaid(r));
+const live = r => r.status==="booked" || r.status==="in";
+const inHouse = a => S.res.find(r=>r.apt===a && r.status==="in");
+const aptStatus = id => inHouse(id) ? "occupied" : apt(id).state;
+const STATUS_TXT = {occupied:"Occupied",ready:"Ready",cleaning:"Being cleaned",maintenance:"Maintenance"};
+const STATUS_DOT = {occupied:"occ",ready:"ready",cleaning:"clean",maintenance:"maint"};
+const arrivalsToday = () => S.res.filter(r => r.from===TODAY && live(r));
+const departuresToday = () => S.res.filter(r => r.to===TODAY && (r.status==="in" || r.status==="out") && r.from!==TODAY);
+const lagosHour = () => +new Intl.DateTimeFormat("en-GB",{timeZone:TZ,hour:"numeric",hour12:false}).format(new Date());
+const overdue = r => r.status==="in" && (r.to < TODAY || (r.to===TODAY && lagosHour() >= 12));
+const atGate = r => S.log.some(l => l.kind==="Arrival" && l.ref===r.ref && isToday(l.at));
+const conflictFor = (a, from, to, ignore) => S.res.find(r => r.apt===a && live(r) && r.ref!==ignore && from < r.to && r.from < to);
+const freeApts = (from,to) => S.apts.filter(a => a.state!=="maintenance" && !conflictFor(a.id,from,to));
+const paidOn = day => S.pays.filter(p => dayOf(p.at)===day).reduce((s,p)=>s+p.amount,0);
+const paidInMonth = m => S.pays.filter(p => monthOf(dayOf(p.at))===m).reduce((s,p)=>s+p.amount,0);
+const owing = () => S.res.filter(r => resBal(r)>0 && (r.status==="in" || r.status==="out" || r.from<=addDays(TODAY,1)));
+const cautionsHeld = () => S.res.filter(r => r.cautionState==="held");
+const pendingExps = () => S.exps.filter(e=>e.status==="pending");
+const openTasks = who => S.tasks.filter(t => t.who===who && t.status!=="done");
+const act = (who,text) => S.acts.unshift({who,text,at:nowIso()});
+const send = (to,text) => S.msgs.unshift({to,text,at:nowIso()});
+const SENT = `WhatsApp sent to ${TEST_PHONE} (test number).`;
+const pill = (cls,t) => `<span class="pill ${cls}">${esc(t)}</span>`;
+const resPill = r => {
+  if (r.status==="cancelled") return pill("idle","Cancelled");
+  if (r.status==="out") return pill("idle","Checked out");
+  if (r.status==="in") return overdue(r) ? pill("bad","Overdue") : r.to===TODAY ? pill("late","Leaving today") : pill("ok","In house");
+  if (r.from===TODAY) return atGate(r) ? pill("late","At the gate") : pill("dark","Arriving today");
+  return pill("idle","Booked");
+};
+const card = (title, right, body, extra="") => `<section class="card" ${extra}><div class="head"><h2>${title}</h2>${right||""}</div>${body}</section>`;
+const cnt = t => `<span class="count">${t}</span>`;
+
+/* ---------- toast & sheet ---------- */
+let toastT;
+function toast(t, sub){ const el = document.getElementById("toast"); el.innerHTML = esc(t) + (sub?`<small>${esc(sub)}</small>`:""); el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(()=>el.classList.remove("on"), 4500); }
+let sheetEl = null;
+function openSheet(html, after){
+  closeSheet(true);
+  sheetEl = document.createElement("div"); sheetEl.className = "scrim";
+  sheetEl.innerHTML = `<div class="sheet" role="dialog" aria-modal="true"><button class="x" data-act="close" aria-label="Close">${ic("x")}</button>${html}</div>`;
+  document.body.appendChild(sheetEl);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>sheetEl && sheetEl.classList.add("on")));
+  sheetEl.addEventListener("click", e => { if (e.target === sheetEl) closeSheet(); });
+  if (after) after();
+  const f = sheetEl.querySelector("input:not([type=checkbox]),select,textarea"); if (f && matchMedia("(pointer:fine)").matches) f.focus();
+}
+function closeSheet(now){ if (!sheetEl) return; const el = sheetEl; sheetEl = null; if (now) { el.remove(); return; } el.classList.remove("on"); setTimeout(()=>el.remove(), 280); }
+document.addEventListener("keydown", e => { if (e.key==="Escape") closeSheet(); });
+const $ = s => sheetEl ? sheetEl.querySelector(s) : null;
+const err = (sel, t) => { $(sel).innerHTML = `<div class="msg bad">${t}</div>`; };
+
+/* ---------- demo bar ---------- */
+const ROLES = [["director","Director"],["manager","Ops Manager"],["housekeeper","Housekeeper"],["security","Security"],["site","Guest website"]];
+function renderDemo(){
+  document.getElementById("demo").innerHTML = `<div class="demo"><div class="demo-in"><span class="demo-tag">Prototype · sample data</span>
+  <div class="seg" role="group" aria-label="View as">${ROLES.map(([k,t])=>`<button data-act="role" data-id="${k}" aria-pressed="${V.role===k}">${t}</button>`).join("")}</div>
+  <button class="reset" data-act="reset">Reset demo</button></div></div>`;
+}
+
+/* ---------- shell ---------- */
+const NAVS = {
+  director:[["overview","Overview","today"],["rep","Reports","rep"],["approve","Approvals","ok"]],
+  manager:[["today","Today","today"],["res","Reservations","res"],["apts","Apartments","apt"],["guests","Guests","guests"],["hk","Housekeeping","hk"],["pay","Payments","pay"],["exp","Expenses","exp"],["rep","Reports","rep"],["staff","Staff & settings","staff"]],
+  housekeeper:[["jobs","My jobs","hk"]],
+  security:[["gate","Gate","shield"],["log","Full log","log"]],
+};
+const ROLE_SUB = {director:"Director",manager:"Management portal",housekeeper:"Housekeeping",security:"Security"};
+function shell(body){
+  const nav = NAVS[V.role];
+  const me = V.role==="director" ? staff("dir") : V.role==="manager" ? staff("ops") : V.role==="housekeeper" ? staff(V.hk) : staff("sec1");
+  const badge = {today: arrivalsToday().filter(r=>r.status==="booked").length + departuresToday().filter(r=>r.status==="in").length, pay: owing().length, approve: pendingExps().length, jobs: openTasks(V.hk).length};
+  return `<div class="shell"><aside class="side">
+    <div class="brand"><img class="crest" src="${CREST}" alt=""><div class="word">Tarmac Luxury Apartments<small>${ROLE_SUB[V.role]}</small></div></div>
+    <nav class="nav ${nav.length===1?"one":""}">${nav.map(([k,t,i])=>`<button data-act="page" data-id="${k}" ${V.page===k?'aria-current="page"':""}>${ic(i)}${t}${badge[k]?`<span class="badge">${badge[k]}</span>`:""}</button>`).join("")}</nav>
+    <div class="who"><div class="av">${initials(me.name)}</div><div>${esc(me.name)}<small>${esc(me.role)}</small></div></div>
+  </aside><main>${body}</main></div>`;
+}
+const pagehead = (title, sub, btn) => `<div class="pagehead"><div><h1>${title}</h1><p class="date">${sub}</p></div>${btn?`<div class="btnrow">${btn}</div>`:""}</div>`;
+const newBtn = `<button class="btn go" data-act="newres">${ic("plus")}New reservation</button>`;
+
+/* ================= DIRECTOR ================= */
+function vDirector(){
+  if (V.page==="rep") return shell(reportsPage(true));
+  if (V.page==="approve") return shell(approvalsPage());
+  const occ = S.apts.filter(a=>aptStatus(a.id)==="occupied").length, tot = S.apts.length;
+  const ready = S.apts.filter(a=>aptStatus(a.id)==="ready").length;
+  const arr = arrivalsToday(), dep = departuresToday();
+  const owe = owing(); const oweSum = owe.reduce((s,r)=>s+resBal(r),0);
+  const inc = S.log.filter(l=>(l.kind==="Incident" || l.kind==="Problem") && isToday(l.at));
+  const pend = pendingExps();
+  const held = cautionsHeld();
+  const staffRows = S.staff.filter(s=>s.id!=="dir").map(s => {
+    let line, p;
+    const last = S.acts.find(a=>a.who===s.id && isToday(a.at));
+    if (s.role==="Housekeeper"){
+      const doing = S.tasks.find(t=>t.who===s.id && t.status==="doing");
+      const left = openTasks(s.id).length;
+      if (doing){ const n = doing.items.filter(i=>i.done).length; line = `Cleaning ${apt(doing.apt).name} · ${n} of ${doing.items.length} done`; p = pill("ok","Working"); }
+      else if (left){ line = `${left} job${left>1?"s":""} waiting`; p = pill("late","Next job"); }
+      else { line = last ? last.text : "No jobs right now"; p = pill("idle","Free"); }
+    } else if (s.id==="sec2"){ line = "Night shift starts 7:00pm"; p = pill("idle","Off duty"); }
+    else { line = last ? `${last.text} · ${tm(last.at)}` : "On duty"; p = pill("ok","On duty"); }
+    return `<div class="row"><div class="av">${initials(s.name)}</div><div class="main"><div class="t">${esc(s.name)}</div><div class="s">${esc(line)}</div></div>${p}</div>`;
+  }).join("");
+  return shell(`${pagehead(greeting(), longDate())}
+  <section class="hero">
+    <div class="hero-top"><div><p class="muted small">Apartments occupied tonight</p><div class="big">${occ}<span> of ${tot}</span></div></div><p class="muted small">${Math.round(occ/tot*100)}% occupied · ${ready} ready for guests</p></div>
+    <div class="meter"><i style="width:${Math.round(occ/tot*100)}%"></i></div>
+    <div class="kpis k4"><div><span>Money in today</span><b>${N(paidOn(TODAY))}</b></div><div><span>This month</span><b>${N(paidInMonth(monthOf(TODAY)))}</b></div><div><span>Owed by guests</span><b>${N(oweSum)}</b></div><div><span>Caution deposits held</span><b>${N(held.reduce((s,r)=>s+r.caution,0))}</b></div></div>
+  </section>
+  ${pend.length ? `<section class="card" style="margin-top:14px"><div class="head"><h2>Waiting for your approval</h2>${cnt(N(pend.reduce((s,e)=>s+e.amount,0)))}</div>${pend.map(expRow(true)).join("")}</section>` : ""}
+  <div class="grid">
+    ${card("Arriving today", cnt(arr.length), arr.length ? arr.map(r=>{ const g=guest(r.guest); return `<div class="row"><div class="av">${initials(g.name)}</div><div class="main"><div class="t">${esc(g.name)}</div><div class="s">${apt(r.apt).name} · ${nightsOf(r.from,r.to)} nights${resBal(r)?` · <span class="owe">owes ${N(resBal(r))}</span>`:""}</div></div>${r.status==="in"?pill("ok","Checked in"):atGate(r)?pill("late","At the gate"):pill("idle","Expected")}</div>`; }).join("") : `<p class="empty">No arrivals today.</p>`)}
+    ${card("Leaving today", cnt(dep.length), dep.length ? dep.map(r=>{ const g=guest(r.guest); return `<div class="row"><div class="av">${initials(g.name)}</div><div class="main"><div class="t">${esc(g.name)}</div><div class="s">${apt(r.apt).name}${resBal(r)?` · <span class="owe">owes ${N(resBal(r))}</span>`:""}</div></div>${r.status==="out"?pill("ok","Checked out"):overdue(r)?pill("bad","Overdue · due by 12:00"):pill("late","Still in")}</div>`; }).join("") : `<p class="empty">Nobody leaves today.</p>`)}
+    ${card("Apartments", cnt(`${ready} ready`), `<div class="aptlist">${S.apts.map(a=>{ const st=aptStatus(a.id); return `<div class="apt"><b>${esc(short(a.name))}</b><span class="tiny muted"><i class="dot ${STATUS_DOT[st]}"></i>${STATUS_TXT[st]}</span></div>`; }).join("")}</div>`)}
+    ${card("Your staff right now", "", staffRows)}
+    ${card("Money owed", cnt(N(oweSum)), owe.length ? owe.map(r=>`<div class="row"><div class="main"><div class="t">${esc(guest(r.guest).name)}</div><div class="s">${apt(r.apt).name} · ${fd(r.from)} – ${fd(r.to)}</div></div><b>${N(resBal(r))}</b></div>`).join("") : `<p class="empty">Nobody owes anything.</p>`)}
+    ${card("Reported today", cnt(inc.length), inc.length ? inc.map(l=>`<div class="row"><div class="main"><div class="t">${esc(l.text)}</div><div class="s">${esc(staff(l.who).name)} · ${tm(l.at)}</div></div>${pill(l.kind==="Incident"?"bad":"late",l.kind)}</div>`).join("") : `<p class="empty">No incidents or problems today.</p>`)}
+  </div>`);
+}
+const expRow = canApprove => e => `<div class="row"><div class="main"><div class="t">${esc(e.what)}</div><div class="s">${esc(e.cat)} · ${fd(e.day)} · added by ${esc(first(staff("ops").name))}</div></div><b>${N(e.amount)}</b>${canApprove && e.status==="pending" ? `<div class="end"><button class="btn go sm" data-act="approve" data-id="${e.id}">Approve</button><button class="btn plain sm" data-act="reject" data-id="${e.id}">Reject</button></div>` : e.status==="pending" ? pill("late","Waiting for Director") : e.status==="rejected" ? pill("bad","Rejected") : pill("ok","Approved")}</div>`;
+function approvalsPage(){
+  const pend = pendingExps(), done = S.exps.filter(e=>e.status!=="pending").sort((a,b)=>b.day.localeCompare(a.day)).slice(0,10);
+  return pagehead("Approvals", `Expenses over ${N(S.rules.approvalLimit)} wait for you before they count.`) + `<div class="grid two">
+  ${card("Waiting for you", cnt(pend.length), pend.length ? pend.map(expRow(true)).join("") : `<p class="empty">Nothing waiting. You're all caught up.</p>`)}
+  ${card("Recent expenses", "", done.map(expRow(false)).join(""))}</div>`;
+}
+
+/* ================= REPORTS (Director + Ops) ================= */
+function periodRange(p){ if (p==="today") return [TODAY,TODAY]; if (p==="week") return [addDays(TODAY,-6),TODAY]; return [TODAY.slice(0,8)+"01",TODAY]; }
+function reportsPage(){
+  const [a,b] = periodRange(V.repTab), days = nightsOf(a,b)+1, inR = d => d>=a && d<=b;
+  const moneyIn = S.pays.filter(p=>inR(dayOf(p.at))).reduce((s,p)=>s+p.amount,0);
+  const exps = S.exps.filter(e=>inR(e.day) && e.status==="approved");
+  const ex = exps.reduce((s,e)=>s+e.amount,0);
+  let sold = 0, roomRev = 0; const per = {}; S.apts.forEach(x=>per[x.id]={n:0,rev:0});
+  S.res.filter(r=>r.status!=="cancelled").forEach(r=>{ for (let d=r.from; d<r.to; d=addDays(d,1)) if (inR(d)){ sold++; const v=nightRate(r.apt,d); roomRev+=v; per[r.apt].n++; per[r.apt].rev+=v; } });
+  const avail = S.apts.length*days;
+  const made = S.res.filter(r=>inR(dayOf(r.created)));
+  const canc = made.filter(r=>r.status==="cancelled").length;
+  const srcs = SOURCES.map(k=>[k, made.filter(r=>r.source===k).length]).filter(x=>x[1]);
+  const cats = EXP_CATS.map(c=>[c, exps.filter(e=>e.cat===c).reduce((s,e)=>s+e.amount,0)]).filter(x=>x[1]);
+  const hkDone = S.tasks.filter(t=>t.doneAt && inR(dayOf(t.doneAt))).length;
+  const inc = S.log.filter(l=>l.kind==="Incident" && inR(dayOf(l.at))).length;
+  const probs = S.log.filter(l=>l.kind==="Problem" && inR(dayOf(l.at))).length;
+  const label = {today:"Today", week:"Last 7 days", month:"This month"}[V.repTab];
+  return pagehead("Reports", `${label} · ${fd(a)}${a!==b?` – ${fd(b)}`:""}`, `<div class="tabs" role="group">${[["today","Today"],["week","This week"],["month","This month"]].map(([k,t])=>`<button data-act="reptab" data-id="${k}" aria-pressed="${V.repTab===k}">${t}</button>`).join("")}</div>`) + `
+  <div class="kpis k6"><div><span>Money in</span><b>${N(moneyIn)}</b></div><div><span>Expenses</span><b>${N(ex)}</b></div><div><span>Left over</span><b style="color:var(--green-ink)">${N(moneyIn-ex)}</b></div><div><span>Occupancy</span><b>${avail?Math.round(sold/avail*100):0}%</b></div><div><span>Average nightly rate</span><b>${N(sold?roomRev/sold:0)}</b></div><div><span>Revenue per apartment-night</span><b>${N(avail?roomRev/avail:0)}</b></div></div>
+  <div class="grid">
+    ${card("Bookings", cnt(`${made.length} new`), `${srcs.length ? srcs.map(([k,v])=>`<div class="row"><div class="main"><div class="t">${k}</div></div><b>${v}</b></div>`).join("") : `<p class="empty">No new bookings in this period.</p>`}<div class="row"><div class="main"><div class="t">Cancellation rate</div></div><b>${made.length?Math.round(canc/made.length*100):0}%</b></div>`)}
+    ${card("By apartment", "", `<table class="tbl"><thead><tr><th>Apartment</th><th class="r">Nights</th><th class="r">Room revenue</th></tr></thead><tbody>${S.apts.map(x=>`<tr><td>${esc(x.name)}</td><td class="r">${per[x.id].n}</td><td class="r">${N(per[x.id].rev)}</td></tr>`).join("")}</tbody></table>`)}
+    ${card("Expenses by category", cnt(N(ex)), cats.length ? cats.map(([c,v])=>`<div class="row"><div class="main"><div class="t">${c}</div></div><b>${N(v)}</b></div>`).join("") : `<p class="empty">No approved expenses in this period.</p>`)}
+    ${card("Operations", "", `<div class="row"><div class="main"><div class="t">Cleaning jobs finished</div></div><b>${hkDone}</b></div><div class="row"><div class="main"><div class="t">Security incidents</div></div><b>${inc}</b></div><div class="row"><div class="main"><div class="t">Maintenance problems reported</div></div><b>${probs}</b></div><div class="row"><div class="main"><div class="t">Caution deposits held now</div></div><b>${N(cautionsHeld().reduce((s,r)=>s+r.caution,0))}</b></div><div class="row"><div class="main"><div class="t">Owed by guests now</div></div><b>${N(owing().reduce((s,r)=>s+resBal(r),0))}</b></div>`)}
+  </div>`;
+}
+
+/* ================= MANAGER ================= */
+function vManager(){
+  const page = ({today:mToday,res:mRes,apts:mApts,guests:mGuests,hk:mHk,pay:mPay,exp:mExp,rep:reportsPage,staff:mStaff}[V.page]||mToday)();
+  return shell(page);
+}
+function mToday(){
+  const arr = arrivalsToday(), dep = departuresToday();
+  const occ = S.apts.filter(a=>aptStatus(a.id)==="occupied").length;
+  const ready = S.apts.filter(a=>aptStatus(a.id)==="ready").length;
+  const owe = owing().reduce((s,r)=>s+resBal(r),0);
+  const tasks = S.tasks.filter(t=>t.status!=="done");
+  const probs = S.log.filter(l=>(l.kind==="Problem"||l.kind==="Incident") && isToday(l.at));
+  return pagehead("Today", longDate(), newBtn) + `
+  <div class="kpis k5"><div><span>Occupied</span><b>${occ} of ${S.apts.length}</b></div><div><span>Still to arrive</span><b>${arr.filter(r=>r.status==="booked").length}</b></div><div><span>Still to leave</span><b>${dep.filter(r=>r.status==="in").length}</b></div><div><span>Ready for guests</span><b>${ready}</b></div><div><span>Owed by guests</span><b>${N(owe)}</b></div></div>
+  <div class="grid two">
+    ${card("Arrivals", cnt(`Check-in from ${S.rules.checkIn}`), arr.length ? arr.map(r=>{ const g=guest(r.guest); return `<div class="row"><div class="av">${initials(g.name)}</div><div class="main"><div class="t">${esc(g.name)}</div><div class="s">${apt(r.apt).name} · ${nightsOf(r.from,r.to)} nights · ${resBal(r)?`<span class="owe">owes ${N(resBal(r))}</span>`:"paid"}</div></div><div class="end">${r.status==="in"?pill("ok","Checked in"):`${atGate(r)?pill("late","At the gate"):""}<button class="btn dark sm" data-act="checkin" data-id="${r.ref}">Check in</button>`}</div></div>`; }).join("") : `<p class="empty">No arrivals today.</p>`)}
+    ${card("Departures", cnt(`Check-out by ${S.rules.checkOut}`), dep.length ? dep.map(r=>{ const g=guest(r.guest); return `<div class="row"><div class="av">${initials(g.name)}</div><div class="main"><div class="t">${esc(g.name)}</div><div class="s">${apt(r.apt).name} · ${resBal(r)?`<span class="owe">owes ${N(resBal(r))}</span>`:"paid"}</div></div><div class="end">${r.status==="out"?pill("ok","Checked out"):`${overdue(r)?pill("bad","Overdue"):""}<button class="btn dark sm" data-act="checkout" data-id="${r.ref}">Check out</button>`}</div></div>`; }).join("") : `<p class="empty">Nobody leaves today.</p>`)}
+    ${card("Housekeeping", `<button class="btn plain sm" data-act="page" data-id="hk">Open</button>`, tasks.length ? tasks.map(taskRow).join("") : `<p class="empty">All apartments are clean.</p>`)}
+    ${card("From the gate", `<span class="count">Security log</span>`, S.log.filter(l=>isToday(l.at)).slice(0,6).map(logRow).join("") || `<p class="empty">Nothing logged yet.</p>`)}
+    ${probs.length ? card("Problems reported", cnt(probs.length), probs.map(logRow).join("")) : ""}
+  </div>`;
+}
+const taskRow = t => { const n=t.items.filter(i=>i.done).length; return `<div class="row"><div class="main"><div class="t">${esc(apt(t.apt).name)} · ${esc(t.kind)}</div><div class="s">${esc(first(staff(t.who).name))} · ${n} of ${t.items.length} done</div><div class="prog"><i style="width:${n/t.items.length*100}%"></i></div></div>${t.status==="done"?pill("ok","Done"):t.status==="doing"?pill("late","In progress"):pill("idle","Waiting")}</div>`; };
+const LOGCLS = {Arrival:"ok",Departure:"idle",Visitor:"idle",Vehicle:"idle",Incident:"bad",Problem:"late",Shift:"idle",Handover:"dark"};
+const logRow = l => `<div class="row"><div class="main"><div class="t">${esc(l.text)}</div><div class="s">${esc(first(staff(l.who).name))} · ${tm(l.at)}${l.visitor?(l.out?` · left ${tm(l.out)}`:" · still on site"):""}${l.action?` · Action: ${esc(l.action)}`:""}</div></div>${pill(LOGCLS[l.kind]||"idle",l.kind)}</div>`;
+
+function mRes(){
+  const tabs = [["upcoming","Upcoming"],["in","In house"],["past","Past"],["all","All"]];
+  let list = S.res.slice();
+  if (V.resTab==="upcoming") list = list.filter(r=>r.status==="booked");
+  if (V.resTab==="in") list = list.filter(r=>r.status==="in");
+  if (V.resTab==="past") list = list.filter(r=>r.status==="out"||r.status==="cancelled");
+  list.sort((a,b)=> V.resTab==="past"||V.resTab==="all" ? b.from.localeCompare(a.from) : a.from.localeCompare(b.from));
+  return pagehead("Reservations", `${S.res.filter(live).length} active bookings`, newBtn) + `
+  <div class="tabs" role="group">${tabs.map(([k,t])=>`<button data-act="restab" data-id="${k}" aria-pressed="${V.resTab===k}">${t}</button>`).join("")}</div>
+  <section class="card scrollx" style="margin-top:14px">${list.length ? `<table class="tbl stack"><thead><tr><th>Guest</th><th>Apartment</th><th>Dates</th><th class="r">Total</th><th class="r">Balance</th><th>Status</th><th></th></tr></thead><tbody>
+  ${list.map(r=>{ const g=guest(r.guest), b=resBal(r); return `<tr><td><b>${esc(g.name)}</b><div class="ref">${r.ref} · ${esc(r.source)}</div></td><td>${esc(apt(r.apt).name)}</td><td>${fd(r.from)} – ${fd(r.to)} <span class="muted small">· ${nightsOf(r.from,r.to)}n</span></td><td class="r" data-l="Total">${N(resTotal(r))}</td><td class="r" data-l="Balance">${b?`<span class="owe">${N(b)}</span>`:`<span class="muted">${r.status==="cancelled"?"—":"Paid"}</span>`}</td><td>${resPill(r)}</td>
+  <td><div class="acts">${r.status==="booked"&&r.from<=TODAY?`<button class="btn dark sm" data-act="checkin" data-id="${r.ref}">Check in</button>`:""}${r.status==="in"?`<button class="btn dark sm" data-act="checkout" data-id="${r.ref}">Check out</button>`:""}${b?`<button class="btn plain sm" data-act="paynow" data-id="${r.ref}">Payment</button>`:""}${r.status==="booked"?`<button class="btn plain sm" data-act="cancel" data-id="${r.ref}">Cancel</button>`:""}</div></td></tr>`; }).join("")}
+  </tbody></table>` : `<p class="empty">No reservations here.</p>`}</section>`;
+}
+
+function calendar(){
+  const days = Array.from({length:14},(_,i)=>addDays(TODAY,i));
+  const endX = addDays(days[13],1);
+  const head = `<div class="calrow headrow"><div class="lab"></div>${days.map((d,i)=>{ const dt=new Date(d+"T12:00:00Z"); return `<div class="day ${i===0?"today":""} ${isWknd(d)?"wk":""}" style="grid-column:${i+2}">${dt.toLocaleDateString("en-GB",{weekday:"short",timeZone:"UTC"})}<b>${dt.getUTCDate()}</b></div>`; }).join("")}</div>`;
+  const rows = S.apts.map(a => {
+    const cells = days.map((d,i)=>{ const busy = conflictFor(a.id,d,addDays(d,1)) || a.state==="maintenance"; return `<button class="day ${isWknd(d)?"wk":""} ${busy?"":"free"}" style="grid-column:${i+2}" ${busy?'tabindex="-1" disabled':`data-act="newres" data-apt="${a.id}" data-from="${d}" aria-label="Book ${esc(a.name)} from ${fd(d)}"`}></button>`; }).join("");
+    const bars = S.res.filter(r=>r.apt===a.id && live(r) && r.from < endX && r.to > TODAY).map(r=>{
+      const s = Math.max(0,nightsOf(TODAY,r.from)), e = Math.min(14,nightsOf(TODAY,r.to));
+      if (e<=s) return "";
+      const g = guest(r.guest).name.split(" ");
+      return `<div class="bar ${r.status==="in"?"in":""} ${r.from<TODAY?"cont-l":""} ${r.to>endX?"cont-r":""}" style="grid-column:${s+2}/${e+2}">${esc(g[0])} ${esc((g[1]||"")[0]||"")}.</div>`;
+    }).join("");
+    return `<div class="calrow"><div class="lab">${esc(a.name)}<small>${esc(a.type)} · ${N(a.rate)}</small></div>${cells}${bars}</div>`;
+  }).join("");
+  return `<div class="calwrap"><div class="cal">${head}${rows}</div></div>`;
+}
+function mApts(){
+  return pagehead("Apartments", "Next 14 days. Tap any empty day to book it. Shaded days are weekend rates.", newBtn) + `
+  <section class="card">${calendar()}<div class="legend"><span><i class="dot occ"></i>Booked</span><span><i class="dot ready"></i>Guest in house</span></div></section>
+  <section class="card scrollx" style="margin-top:14px"><div class="head"><h2>Right now</h2></div>
+  <table class="tbl stack"><thead><tr><th>Apartment</th><th>Status</th><th>Guest</th><th>Next arrival</th><th></th></tr></thead><tbody>
+  ${S.apts.map(a=>{ const st=aptStatus(a.id), h=inHouse(a.id); const nx=S.res.filter(r=>r.apt===a.id&&r.status==="booked").sort((x,y)=>x.from.localeCompare(y.from))[0];
+    return `<tr><td><b>${esc(a.name)}</b><div class="muted small">${esc(a.type)} · ${N(a.rate)} weekdays · ${N(a.wknd)} weekends</div></td><td><span class="small"><i class="dot ${STATUS_DOT[st]}"></i>${STATUS_TXT[st]}</span></td><td data-l="Guest">${h?`${esc(guest(h.guest).name)} <span class="muted small">until ${fd(h.to)}</span>`:`<span class="muted">—</span>`}</td><td data-l="Next">${nx?`${esc(guest(nx.guest).name)} <span class="muted small">${fdw(nx.from)}</span>`:`<span class="muted">None booked</span>`}</td>
+    <td><div class="acts">${st==="cleaning"?`<button class="btn plain sm" data-act="aptready" data-id="${a.id}">Mark ready</button>`:""}${st==="ready"?`<button class="btn plain sm" data-act="aptmaint" data-id="${a.id}">Maintenance</button>`:""}${st==="maintenance"?`<button class="btn plain sm" data-act="aptready" data-id="${a.id}">Back in use</button>`:""}</div></td></tr>`; }).join("")}
+  </tbody></table></section>`;
+}
+
+function mGuests(){
+  const q = V.q.trim().toLowerCase();
+  const list = S.guests.filter(g => !q || g.name.toLowerCase().includes(q) || g.phone.replace(/\s/g,"").includes(q.replace(/\s/g,""))).map(g => {
+    const rs = S.res.filter(r=>r.guest===g.id && r.status!=="cancelled");
+    return {g, stays:rs.length, spent:rs.reduce((s,r)=>s+resPaid(r),0), last:rs.map(r=>r.from).sort().pop()};
+  }).sort((a,b)=>b.spent-a.spent);
+  return pagehead("Guests", `${S.guests.length} guests on record`) + `
+  <input class="search" type="search" placeholder="Search name or phone" value="${esc(V.q)}" data-input="q" aria-label="Search guests">
+  <section class="card scrollx" style="margin-top:14px"><table class="tbl stack"><thead><tr><th>Guest</th><th>Phone</th><th class="r">Stays</th><th class="r">Total paid</th><th>Last stay</th></tr></thead><tbody>
+  ${list.map(x=>`<tr style="cursor:pointer" tabindex="0" data-act="guest" data-id="${x.g.id}"><td><b>${esc(x.g.name)}</b>${x.stays>1?` ${pill("ok","Returning")}`:""}</td><td>${esc(x.g.phone)}</td><td class="r" data-l="Stays">${x.stays}</td><td class="r" data-l="Paid">${N(x.spent)}</td><td data-l="Last stay">${x.last?fd(x.last):"—"}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">No guest matches “${esc(V.q)}”.</td></tr>`}
+  </tbody></table></section>`;
+}
+
+function mHk(){
+  const hks = S.staff.filter(s=>s.role==="Housekeeper");
+  return pagehead("Housekeeping", "Check-outs create a cleaning job automatically.", `<button class="btn go" data-act="newtask">${ic("plus")}New job</button>`) + `
+  <div class="grid two" style="margin-top:0">${hks.map(h=>{ const ts=S.tasks.filter(t=>t.who===h.id).sort((a,b)=>(a.status==="done")-(b.status==="done"));
+    const other = hks.find(o=>o.id!==h.id);
+    return card(esc(h.name), cnt(`${openTasks(h.id).length} open`), ts.length ? ts.map(t=>{ const n=t.items.filter(i=>i.done).length; return `<div class="row"><div class="main"><div class="t">${esc(apt(t.apt).name)} · ${esc(t.kind)}</div><div class="s">${n} of ${t.items.length} done${t.doneAt?` · finished ${tm(t.doneAt)}`:""}</div><div class="prog"><i style="width:${n/t.items.length*100}%"></i></div></div>${t.status==="done"?pill("ok","Done"):other?`<button class="btn plain sm" data-act="reassign" data-id="${t.id}">Give to ${esc(first(other.name))}</button>`:""}</div>`; }).join("") : `<p class="empty">No jobs.</p>`); }).join("")}</div>`;
+}
+
+function mPay(){
+  const owe = owing(), held = cautionsHeld();
+  const recent = S.pays.slice().sort((a,b)=>b.at.localeCompare(a.at)).slice(0,12);
+  return pagehead("Payments", `${N(paidInMonth(monthOf(TODAY)))} received this month`) + `
+  <div class="grid two" style="margin-top:0">
+  ${card("Owed", cnt(N(owe.reduce((s,r)=>s+resBal(r),0))), owe.length ? owe.map(r=>`<div class="row"><div class="main"><div class="t">${esc(guest(r.guest).name)}</div><div class="s">${apt(r.apt).name} · paid ${N(resPaid(r))} of ${N(resTotal(r))}</div></div><div class="end"><b>${N(resBal(r))}</b><button class="btn dark sm" data-act="paynow" data-id="${r.ref}">Record</button></div></div>`).join("") : `<p class="empty">Nobody owes anything.</p>`)}
+  ${card("Latest payments", "", recent.map(p=>{ const r=resv(p.ref); return `<div class="row"><div class="main"><div class="t">${esc(guest(r.guest).name)}</div><div class="s">${esc(p.method)} · ${fd(dayOf(p.at))}, ${tm(p.at)} · <span class="ref">${p.ref}</span></div></div><b ${p.amount<0?'class="owe"':""}>${N(p.amount)}</b></div>`; }).join(""))}
+  ${card("Caution deposits held", cnt(N(held.reduce((s,r)=>s+r.caution,0))), held.length ? held.map(r=>`<div class="row"><div class="main"><div class="t">${esc(guest(r.guest).name)}</div><div class="s">${apt(r.apt).name} · refunded at check-out after inspection</div></div><b>${N(r.caution)}</b></div>`).join("") : `<p class="empty">No caution deposits held.</p>`)}
+  </div>
+  <p class="note">${ic("info")}<span>Online payments go through Paystack (test mode in this demo). Every payment sends the guest a receipt on WhatsApp — in testing, all messages go to ${TEST_PHONE}.</span></p>`;
+}
+
+function mExp(){
+  const m = monthOf(TODAY);
+  const list = S.exps.slice().sort((a,b)=>b.day.localeCompare(a.day));
+  const monthTotal = S.exps.filter(e=>monthOf(e.day)===m && e.status==="approved").reduce((s,e)=>s+e.amount,0);
+  return pagehead("Expenses", `${N(monthTotal)} approved this month · over ${N(S.rules.approvalLimit)} needs the Director's approval`, `<button class="btn go" data-act="newexp">${ic("plus")}Add expense</button>`) + `
+  <section class="card">${list.map(expRow(false)).join("") || `<p class="empty">No expenses yet.</p>`}</section>`;
+}
+
+function mStaff(){
+  return pagehead("Staff & settings", "Each person signs in with their own account and only sees their own work.", `<button class="btn go" data-act="newstaff">${ic("plus")}Add staff</button>`) + `
+  <section class="card scrollx"><table class="tbl stack"><thead><tr><th>Name</th><th>Role</th><th>What they can see</th></tr></thead><tbody>
+  ${S.staff.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.role)}</td><td class="muted">${esc(s.access)}</td></tr>`).join("")}</tbody></table></section>
+  <div class="grid two">
+  ${card("Rules", `<button class="btn dark sm" data-act="saverules">Save</button>`, `
+    <div class="setrow"><div><b>Full payment before check-in</b><p class="small muted">Keys can't be handed over while a balance is owed.</p></div><button class="toggle" role="switch" aria-checked="${S.rules.fullPayFirst}" data-act="rule" aria-label="Full payment before check-in"></button></div>
+    <div class="setrow"><div><b>Caution deposit</b><p class="small muted">Collected at check-in, refunded at check-out after inspection.</p></div><input class="num" inputmode="numeric" id="rcaution" value="${S.rules.caution}" aria-label="Caution deposit"></div>
+    <div class="setrow"><div><b>Expenses needing approval</b><p class="small muted">Anything above this waits for the Director.</p></div><input class="num" inputmode="numeric" id="rlimit" value="${S.rules.approvalLimit}" aria-label="Approval limit"></div>
+    <div class="setrow"><div><b>Check-in / check-out</b><p class="small muted">Recommended times until management confirms.</p></div><span>${S.rules.checkIn} / ${S.rules.checkOut}</span></div>
+    <div class="setrow"><div><b>Cancellation policy</b><p class="small muted">More than 72 hours before arrival: full refund. Within 72 hours: 50%. On the day: no refund. (Draft until management approves.)</p></div></div>`)}
+  ${card("Nightly rates", `<button class="btn dark sm" data-act="saverates">Save rates</button>`, S.apts.map(a=>`<div class="setrow"><div><b>${esc(a.name)}</b><p class="small muted">${esc(a.type)}</p></div><div class="rates"><label>Weekday<input class="num" inputmode="numeric" data-rate="${a.id}" value="${a.rate}"></label><label>Fri & Sat<input class="num" inputmode="numeric" data-wknd="${a.id}" value="${a.wknd}"></label></div></div>`).join(""))}
+  ${card("Messages sent", pill("late","Test mode"), `<p class="small muted" style="margin-bottom:6px">Every WhatsApp and SMS goes to ${TEST_PHONE} while testing. At launch they go to the real guests and staff.</p>${S.msgs.slice(0,8).map(m=>`<div class="row"><div class="main"><div class="t">${esc(m.text)}</div><div class="s">${esc(m.to)} · ${fd(dayOf(m.at))}, ${tm(m.at)}</div></div></div>`).join("")}`)}
+  </div>`;
+}
+
+/* ================= HOUSEKEEPER ================= */
+function vHousekeeper(){
+  const me = staff(V.hk);
+  const hks = S.staff.filter(s=>s.role==="Housekeeper");
+  const mine = S.tasks.filter(x=>x.who===V.hk).sort((a,b)=>(a.status==="done")-(b.status==="done") || (b.status==="doing")-(a.status==="doing"));
+  const open = mine.filter(x=>x.status!=="done").length;
+  const chosen = V.task && mine.find(x=>x.id===V.task);
+  const t = chosen || mine.find(x=>x.status!=="done") || mine[0];
+  const list = card("My jobs", cnt(`${open} to do`), mine.length ? mine.map(x=>{ const n=x.items.filter(i=>i.done).length; return `<button class="tap row" data-act="opentask" data-id="${x.id}" aria-current="${t&&x.id===t.id}"><div class="av ${x.kind==="Checkout clean"?"dark":""}">${x.apt==="A8"?"PH":x.apt.replace("A","")}</div><div class="main"><div class="t">${esc(apt(x.apt).name)}</div><div class="s">${esc(x.kind)} · ${n} of ${x.items.length} done</div></div>${x.status==="done"?pill("ok","Done"):x.status==="doing"?pill("late","Started"):pill("idle","To do")}</button>`; }).join("") : `<p class="empty">No jobs yet.</p>`) + `<p class="note">${ic("info")}<span>When a guest checks out, a cleaning job appears here on its own.</span></p>`;
+  let detail = `<section class="card"><p class="empty">Pick a job.</p></section>`;
+  if (t){
+    const n = t.items.filter(i=>i.done).length, all = n===t.items.length;
+    detail = `<section class="card"><button class="back" data-act="hkback">${ic("back")}My jobs</button>
+    <div class="head"><div><h2 style="font-size:22px">${esc(apt(t.apt).name)}</h2><p class="small muted">${esc(t.kind)} · ${n} of ${t.items.length} done</p></div>${t.status==="done"?pill("ok","Done"):""}</div>
+    ${t.items.map((it,i)=>`<button class="check" role="checkbox" aria-checked="${it.done}" data-act="tick" data-id="${t.id}" data-i="${i}" ${t.status==="done"?"disabled":""}><span class="box">${ic("check")}</span><span class="lbl">${esc(it.t)}</span></button>`).join("")}
+    <div style="margin-top:14px">${t.status==="done" ? `<div class="msg ok"><b>Finished at ${tm(t.doneAt)}.</b> The manager can see it.</div>` : all ? `<button class="btn go wide" data-act="finish" data-id="${t.id}">${ic("check")}${t.kind==="Checkout clean"?"Apartment is ready for guests":"Job done"}</button>` : `<button class="btn plain wide" disabled>Tick every item to finish</button>`}</div>
+    <div class="actions" style="margin-top:10px"><button class="btn plain" data-act="problem" data-id="${t.apt}">Report a problem</button></div></section>`;
+  }
+  return shell(pagehead(`Hi ${esc(first(me.name))}`, open ? `${open} job${open>1?"s":""} to do today` : "All done for now", `<div class="chips"><span class="tiny muted">Demo · view as</span>${hks.map(h=>`<button class="chip" data-act="hk" data-id="${h.id}" aria-pressed="${V.hk===h.id}">${esc(first(h.name))}</button>`).join("")}</div>`) +
+    `<div class="md ${chosen?"open":""}"><div class="md-list">${list}</div><div class="md-detail">${detail}</div></div>`);
+}
+
+/* ================= SECURITY ================= */
+function vSecurity(){
+  const me = staff("sec1");
+  const todays = S.log.filter(l=>isToday(l.at));
+  if (V.page==="log") return shell(pagehead("Full log", `${todays.length} entries today`) + `<section class="card">${todays.map(logRow).join("") || `<p class="empty">Nothing logged yet.</p>`}</section>`);
+  const exp = arrivalsToday().filter(r=>r.status==="booked" && !atGate(r));
+  const leaving = S.res.filter(r=>r.to===TODAY && r.from!==TODAY && !S.log.some(l=>l.kind==="Departure" && l.ref===r.ref && l.final));
+  const onSite = todays.filter(l=>l.kind==="Visitor" && !l.out);
+  const hand = S.log.find(l=>l.kind==="Handover" && l.who!=="sec1" && isToday(l.at));
+  return shell(pagehead(`${esc(first(me.name))}, day shift`, longDate()) + `
+  <div class="actions"><button class="btn dark" data-act="visitor">Someone came in</button><button class="btn plain" data-act="incident">Report a problem</button><button class="btn plain" data-act="handover">End my shift</button></div>
+  ${hand ? `<section class="card" style="margin-top:14px"><div class="head"><h2>Handover from ${esc(first(staff(hand.who).name))}</h2>${cnt(tm(hand.at))}</div><p>${esc(hand.text)}</p></section>` : ""}
+  <div class="grid">
+    ${card("Guests expected", cnt(exp.length), exp.length ? exp.map(r=>{ const g=guest(r.guest); return `<div class="row"><div class="av">${initials(g.name)}</div><div class="main"><div class="t">${esc(g.name)}</div><div class="s">${apt(r.apt).name} · ${esc(g.phone)}</div></div><button class="btn go sm" data-act="arrive" data-id="${r.ref}">Arrived</button></div>`; }).join("") : `<p class="empty">Everyone expected today has arrived.</p>`)}
+    ${card("Leaving today", cnt(leaving.length), leaving.length ? leaving.map(r=>{ const g=guest(r.guest); return `<div class="row"><div class="av">${initials(g.name)}</div><div class="main"><div class="t">${esc(g.name)}</div><div class="s">${apt(r.apt).name} · ${r.status==="out"?"checked out at the desk":`<span class="owe">not checked out yet</span>`}</div></div><button class="btn plain sm" data-act="leave" data-id="${r.ref}">Left</button></div>`; }).join("") : `<p class="empty">Nobody else leaving today.</p>`)}
+    ${card("Visitors on site", cnt(onSite.length), onSite.length ? onSite.map(l=>`<div class="row"><div class="main"><div class="t">${esc(l.text)}</div><div class="s">In since ${tm(l.at)}</div></div><button class="btn plain sm" data-act="visitorout" data-id="${l.id}">Left</button></div>`).join("") : `<p class="empty">No visitors inside right now.</p>`)}
+    ${card("Today's log", cnt(todays.length), todays.slice(0,6).map(logRow).join("") + (todays.length>6?`<div style="margin-top:10px"><button class="btn plain sm" data-act="page" data-id="log">See all ${todays.length}</button></div>`:""))}
+  </div>`);
+}
+
+/* ================= GUEST WEBSITE ================= */
+function vSite(){
+  const s = V.site;
+  const nav = `<div class="site-nav"><img class="crest" src="${CREST}" alt=""><div class="word" style="flex:1">Tarmac Luxury Apartments<small>Book direct</small></div></div>`;
+  if (s.step==="done"){
+    const r = resv(s.ref), g = guest(r.guest);
+    return `<div class="site">${nav}<div class="site-body narrow">
+      <p class="steps"><span>Dates</span>›<span>Details</span>›<b>Confirmed</b></p>
+      <h1>You're booked, ${esc(first(g.name))}.</h1><p class="date">Booking reference <b class="ref" style="font-size:15px;color:var(--ink)">${r.ref}</b></p>
+      <section class="card" style="margin-top:14px"><div class="sum"><span>${esc(apt(r.apt).name)}</span><span>${esc(apt(r.apt).type)}</span></div><div class="sum"><span>Check in</span><span>${fdw(r.from)}, from ${S.rules.checkIn}</span></div><div class="sum"><span>Check out</span><span>${fdw(r.to)}, by ${S.rules.checkOut}</span></div><div class="sum total"><span>Paid</span><span>${N(resPaid(r))}</span></div></section>
+      <p class="note">${ic("info")}<span>Confirmation ${SENT} Switch to <b>Ops Manager</b> or <b>Director</b> above to see the booking arrive.</span></p>
+      <div style="margin-top:16px"><button class="btn plain wide" data-act="sitenew">Make another booking</button></div></div></div>`;
+  }
+  if (s.step==="details"){
+    const a = apt(s.apt), n = nightsOf(s.from,s.to), t = stayCost(a.id,s.from,s.to);
+    return `<div class="site">${nav}<div class="site-body narrow">
+      <p class="steps"><span>Dates</span>›<b>Details</b>›<span>Confirmed</span></p>
+      <button class="back" style="display:inline-flex" data-act="siteback">${ic("back")}Change apartment</button>
+      <h1>${esc(a.name)}</h1><p class="date">${fdw(s.from)} – ${fdw(s.to)} · ${n} night${n>1?"s":""}</p>
+      <section class="card" style="margin-top:14px">
+        <label class="field"><span>Full name</span><input id="gname" autocomplete="name" placeholder="As on your ID"></label>
+        <div class="f2"><label class="field"><span>Phone (WhatsApp)</span><input id="gphone" type="tel" autocomplete="tel" placeholder="0803 000 0000"></label><label class="field"><span>Email</span><input id="gmail" type="email" autocomplete="email" placeholder="you@email.com"></label></div>
+        <div style="margin-top:16px">${priceLines(a.id,s.from,s.to)}<div class="sum total"><span>Total</span><span>${N(t)}</span></div><div class="sum small muted"><span>Refundable caution deposit, paid at check-in</span><span>${N(S.rules.caution)}</span></div></div>
+        <div id="siteerr"></div>
+        <div style="margin-top:14px"><button class="btn go wide" data-act="sitepay">Pay ${N(t)} and confirm</button></div>
+        <p class="note">${ic("info")}<span>Demo: no money is taken. The live site uses Paystack, and the booking only confirms once the payment clears.</span></p>
+      </section></div></div>`;
+  }
+  const valid = s.from && s.to && s.to > s.from && s.from >= TODAY;
+  const n = valid ? nightsOf(s.from,s.to) : 0;
+  const free = valid ? freeApts(s.from,s.to) : [];
+  return `<div class="site">${nav}
+  <section class="site-hero"><div class="site-hero-in"><h1>Your apartment is ready when you are.</h1><p>See what's free for your dates and book in two minutes. No calls, no waiting for a reply.</p>
+    <div class="finder"><label><span>Check in</span><input type="date" data-site="from" value="${s.from}" min="${TODAY}"></label><label><span>Check out</span><input type="date" data-site="to" value="${s.to}" min="${addDays(TODAY,1)}"></label><button class="btn go" data-act="sitefind">Check availability</button></div>
+  </div></section>
+  <div class="site-body">
+    ${!valid ? `<div class="msg bad">Pick a check-out date after the check-in date.</div>` : `<h2>${free.length} of ${S.apts.length} apartments free · ${fdw(s.from)} – ${fdw(s.to)}</h2><p class="small muted">${n} night${n>1?"s":""}. Sample apartments and prices.</p>
+    <div class="units">${free.map(a=>`<article class="unit"><div class="ph"><small>Photo goes here</small><b>${a.id==="A8"?"PH":a.id.replace("A","")}</b></div><div class="bd"><h3>${esc(a.name)}</h3><p class="small muted">${esc(a.type)} · Wi-Fi · 24h power · security</p><div class="price"><div><b>${N(stayCost(a.id,s.from,s.to))}</b><span class="small muted"> total</span><div class="tiny muted">from ${N(a.rate)} / night</div></div><button class="btn dark sm" data-act="sitepick" data-id="${a.id}">Book</button></div></div></article>`).join("") || `<p class="empty">Everything is booked for those dates. Try different dates.</p>`}</div>`}
+  </div></div>`;
+}
+function priceLines(a,from,to){
+  let wd = 0, we = 0; for (let d=from; d<to; d=addDays(d,1)) isWknd(d) ? we++ : wd++;
+  return (wd?`<div class="sum"><span>${N(apt(a).rate)} × ${wd} weekday night${wd>1?"s":""}</span><span>${N(wd*apt(a).rate)}</span></div>`:"") + (we?`<div class="sum"><span>${N(apt(a).wknd)} × ${we} weekend night${we>1?"s":""}</span><span>${N(we*apt(a).wknd)}</span></div>`:"");
+}
+
+/* ================= SHEETS ================= */
+function sheetNewRes(pre={}){
+  const from = pre.from || TODAY, to = pre.to || addDays(from,2);
+  openSheet(`<h2>New reservation</h2><p class="small muted">The system checks the apartment is free before it saves.</p>
+    <label class="field"><span>Guest name</span><input id="rname" list="glist" placeholder="Start typing a name" autocomplete="off"><datalist id="glist">${S.guests.map(g=>`<option value="${esc(g.name)}">`).join("")}</datalist></label>
+    <label class="field"><span>Phone (WhatsApp)</span><input id="rphone" type="tel" placeholder="0803 000 0000"></label>
+    <label class="field"><span>Apartment</span><select id="rapt">${S.apts.map(a=>`<option value="${a.id}" ${a.id===(pre.apt||"A3")?"selected":""}>${esc(a.name)} · ${esc(a.type)}</option>`).join("")}</select></label>
+    <div class="f2"><label class="field"><span>Check in</span><input id="rfrom" type="date" value="${from}" min="${TODAY}"></label><label class="field"><span>Check out</span><input id="rto" type="date" value="${to}"></label></div>
+    <div class="f2"><label class="field"><span>Booked through</span><select id="rsrc">${SOURCES.map(s=>`<option>${s}</option>`).join("")}</select></label><label class="field"><span>Deposit paid now (₦)</span><input id="rdep" inputmode="numeric" placeholder="0"></label></div>
+    <div id="rcheck"></div>
+    <div class="foot"><button class="btn plain" data-act="close">Cancel</button><button class="btn go" id="rsave" data-act="saveres">Save booking</button></div>`, () => {
+      ["#rapt","#rfrom","#rto"].forEach(s=>$(s).addEventListener("input",checkRes));
+      $("#rname").addEventListener("input", () => { const g = S.guests.find(g=>g.name.toLowerCase()===$("#rname").value.trim().toLowerCase()); if (g && !$("#rphone").value) $("#rphone").value = g.phone; });
+      checkRes();
+    });
+}
+function checkRes(){
+  if (!sheetEl) return;
+  const a = $("#rapt").value, from = $("#rfrom").value, to = $("#rto").value, box = $("#rcheck"), btn = $("#rsave");
+  const no = t => { box.innerHTML = `<div class="msg bad">${t}</div>`; btn.disabled = true; };
+  if (!from || !to || to <= from) return no("Check-out must be after check-in.");
+  if (from < TODAY) return no("Check-in can't be in the past.");
+  if (apt(a).state==="maintenance") return no(`${esc(apt(a).name)} is under maintenance.`);
+  const c = conflictFor(a,from,to);
+  if (c){
+    const alts = freeApts(from,to);
+    box.innerHTML = `<div class="msg bad"><b>${esc(apt(a).name)} is already booked</b> by ${esc(guest(c.guest).name)}, ${fd(c.from)} – ${fd(c.to)} (${c.ref}). It can't be booked twice.${alts.length?`<div style="margin-top:8px">Free for these dates:</div><div class="alts">${alts.map(x=>`<button data-act="pickalt" data-id="${x.id}">${esc(x.name)}</button>`).join("")}</div>`:`<div style="margin-top:6px">Every apartment is taken for these dates.</div>`}</div>`;
+    btn.disabled = true; return;
+  }
+  box.innerHTML = `<div class="msg ok"><b>${esc(apt(a).name)} is free.</b>${priceLines(a,from,to)}<div class="sum total"><span>Total</span><span>${N(stayCost(a,from,to))}</span></div></div>`;
+  btn.disabled = false;
+}
+function createRes(name, phone, a, from, to, src){
+  let g = S.guests.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if (!g){ g = {id:"G"+Date.now(), name, phone:phone||"—", idType:"", idNo:""}; S.guests.push(g); }
+  else if (phone) g.phone = phone;
+  const r = {ref:"TLA-"+(S.seq++), guest:g.id, apt:a, from, to, status:"booked", source:src, extra:0, created:nowIso(), caution:0, cautionState:""};
+  S.res.push(r); return r;
+}
+function saveRes(){
+  const name = $("#rname").value.trim(), phone = $("#rphone").value.trim(), a = $("#rapt").value, from = $("#rfrom").value, to = $("#rto").value, src = $("#rsrc").value;
+  const dep = num($("#rdep").value);
+  if (!name){ err("#rcheck","Enter the guest's name."); $("#rname").focus(); return; }
+  if (conflictFor(a,from,to)) { checkRes(); return; }
+  const r = createRes(name, phone, a, from, to, src);
+  if (dep) S.pays.push({id:"P"+Date.now(),ref:r.ref,amount:Math.min(dep,resTotal(r)),method:"Transfer",at:nowIso()});
+  send(`Guest · ${name}`, `Hi ${first(name)}, your booking ${r.ref} for ${apt(a).name}, ${fd(from)} – ${fd(to)}, is confirmed. Total ${N(resTotal(r))}.`);
+  act("ops",`Booked ${apt(a).name} for ${name}`);
+  save(); closeSheet(); render();
+  toast(`Booked ${apt(a).name} for ${name} · ${r.ref}`, `Confirmation ${SENT}`);
+}
+
+function sheetCheckin(ref){
+  const r = resv(ref), g = guest(r.guest), a = apt(r.apt), st = aptStatus(r.apt), bal = resBal(r);
+  const t = S.tasks.find(x=>x.apt===r.apt && x.status!=="done" && x.kind==="Checkout clean");
+  const blocked = st==="cleaning" || st==="maintenance";
+  openSheet(`<h2>Check in ${esc(g.name)}</h2><p class="small muted">${esc(a.name)} · ${fdw(r.from)} – ${fdw(r.to)} · ${r.ref}</p>
+    ${blocked ? `<div class="msg warn"><b>${esc(a.name)} isn't ready yet.</b> ${t?`${esc(first(staff(t.who).name))} is cleaning it: ${t.items.filter(i=>i.done).length} of ${t.items.length} done.`:"It's marked for maintenance."} Keys can be handed over once it's marked ready.</div>` : `<div class="msg ok"><b>${esc(a.name)} is clean and ready.</b></div>`}
+    <div class="f2"><label class="field"><span>ID type</span><select id="cidt"><option>NIN</option><option>International passport</option><option>Driver's licence</option><option>Voter's card</option></select></label><label class="field"><span>ID number</span><input id="cidn" placeholder="Required" value="${esc(g.idNo)}"></label></div>
+    <div style="margin-top:14px"><div class="sum"><span>Stay total</span><span>${N(resTotal(r))}</span></div><div class="sum"><span>Paid so far</span><span>${N(resPaid(r))}</span></div><div class="sum total"><span>Balance</span><span>${N(bal)}</span></div></div>
+    <div class="f2">${bal ? `<label class="field"><span>Balance collected now (₦)</span><input id="camt" inputmode="numeric" value="${bal}"></label>` : ""}<label class="field"><span>Caution deposit (₦)</span><input id="ccau" inputmode="numeric" value="${S.rules.caution}"></label><label class="field"><span>Paid by</span><select id="cmeth"><option>Transfer</option><option>POS</option><option>Cash</option></select></label></div>
+    <div id="cerr"></div>
+    <div class="foot"><button class="btn plain" data-act="close">Cancel</button><button class="btn go" data-act="docheckin" data-id="${ref}" ${blocked?"disabled":""}>Check in & hand over key</button></div>`);
+}
+function doCheckin(ref){
+  const r = resv(ref), g = guest(r.guest);
+  const idn = $("#cidn").value.trim(); if (!idn){ err("#cerr","Enter the guest's ID number. It's kept on their guest record."); $("#cidn").focus(); return; }
+  const bal = resBal(r); const amt = bal ? Math.min(num($("#camt").value), bal) : 0;
+  if (S.rules.fullPayFirst && bal - amt > 0){ err("#cerr",`<b>${N(bal-amt)} still owed.</b> The rule says full payment before check-in. Collect it, or switch the rule off in Staff & settings.`); return; }
+  const cau = num($("#ccau").value), meth = $("#cmeth").value;
+  if (amt) S.pays.push({id:"P"+Date.now(),ref,amount:amt,method:meth,at:nowIso()});
+  r.caution = cau; r.cautionState = cau ? "held" : "";
+  g.idType = $("#cidt").value; g.idNo = idn;
+  r.status = "in"; r.inAt = nowIso();
+  send(`Guest · ${g.name}`, `Welcome to Tarmac Luxury Apartments, ${first(g.name)}. You're in ${apt(r.apt).name} until ${fd(r.to)}. Check-out is by ${S.rules.checkOut}.`);
+  act("ops",`Checked in ${g.name} to ${apt(r.apt).name}`);
+  save(); closeSheet(); render();
+  toast(`${g.name} is checked in to ${apt(r.apt).name}`, `${amt?`${N(amt)} recorded. `:""}${cau?`${N(cau)} caution held. `:""}The Director's dashboard has updated.`);
+}
+
+function sheetCheckout(ref){
+  const r = resv(ref), g = guest(r.guest), a = apt(r.apt);
+  const checks = ["Keys returned","Apartment inspected","Nothing damaged or missing — or charged below"];
+  openSheet(`<h2>Check out ${esc(g.name)}</h2><p class="small muted">${esc(a.name)} · ${r.ref}</p>
+    <div style="margin-top:10px">${checks.map((c,i)=>`<button class="check" role="checkbox" aria-checked="false" data-act="cocheck" data-i="${i}"><span class="box">${ic("check")}</span><span class="lbl">${c}</span></button>`).join("")}</div>
+    <div class="f2"><label class="field"><span>Damage or extras (₦)</span><input id="oext" inputmode="numeric" placeholder="0"></label><label class="field"><span>What for</span><input id="oextw" placeholder="e.g. broken glass, laundry"></label></div>
+    <div id="osum" style="margin-top:14px"></div>
+    <div id="opay"></div><div id="oerr"></div>
+    <p class="note">${ic("info")}<span>Anything owed comes out of the caution deposit first. Checking out sends a cleaning job to the housekeeper with the fewest open jobs.</span></p>
+    <div class="foot"><button class="btn plain" data-act="close">Cancel</button><button class="btn go" id="obtn" data-act="docheckout" data-id="${ref}" disabled>Check out</button></div>`, () => {
+      $("#oext").addEventListener("input", () => coUpdate(ref)); coUpdate(ref);
+    });
+}
+function coCalc(ref){
+  const r = resv(ref), ext = num($("#oext")?.value), owed = resBal(r) + ext;
+  const held = r.cautionState==="held" ? r.caution : 0;
+  const fromCaution = Math.min(owed, held), collect = owed - fromCaution, refund = held - fromCaution;
+  return {r, ext, owed, held, fromCaution, collect, refund};
+}
+function coUpdate(ref){
+  if (!sheetEl) return;
+  const c = coCalc(ref);
+  $("#osum").innerHTML = `<div class="sum"><span>Stay total</span><span>${N(resTotal(c.r))}</span></div>${c.ext?`<div class="sum"><span>Damage / extras</span><span>${N(c.ext)}</span></div>`:""}<div class="sum"><span>Paid</span><span>${N(resPaid(c.r))}</span></div><div class="sum total"><span>Owed</span><span>${N(c.owed)}</span></div>
+    ${c.held?`<div class="sum"><span>Caution deposit held</span><span>${N(c.held)}</span></div>${c.fromCaution?`<div class="sum"><span>Taken from caution</span><span>${N(c.fromCaution)}</span></div>`:""}<div class="sum good"><span>Refund to guest</span><span>${N(c.refund)}</span></div>`:""}`;
+  const box = $("#opay");
+  if (c.collect && !box.dataset.on){ box.dataset.on = "1"; box.innerHTML = `<div class="f2"><label class="field"><span>Still to collect (₦)</span><input id="oamt" inputmode="numeric"></label><label class="field"><span>Paid by</span><select id="ometh"><option>Transfer</option><option>POS</option><option>Cash</option></select></label></div>`; }
+  if (!c.collect && box.dataset.on){ box.dataset.on = ""; box.innerHTML = ""; }
+  if ($("#oamt")) $("#oamt").value = c.collect;
+  $("#obtn").disabled = ![...sheetEl.querySelectorAll("[data-act=cocheck]")].every(b=>b.getAttribute("aria-checked")==="true");
+}
+function doCheckout(ref){
+  const c = coCalc(ref), r = c.r, g = guest(r.guest);
+  const amt = c.collect ? Math.min(c.collect, num($("#oamt")?.value)) : 0;
+  if (c.collect - amt > 0){ err("#oerr",`<b>${N(c.collect-amt)} still owed.</b> Collect the full balance before the guest leaves.`); return; }
+  if (c.ext) r.extra = (r.extra||0) + c.ext;
+  if (c.fromCaution) S.pays.push({id:"P"+Date.now()+"c",ref,amount:c.fromCaution,method:"From caution",at:nowIso()});
+  if (amt) S.pays.push({id:"P"+Date.now(),ref,amount:amt,method:$("#ometh").value,at:nowIso()});
+  if (c.held){ r.cautionState = "refunded"; r.cautionRefund = c.refund; }
+  r.status = "out"; r.outAt = nowIso();
+  const ap = apt(r.apt); ap.state = "cleaning";
+  const who = S.staff.filter(s=>s.role==="Housekeeper").sort((a,b)=>openTasks(a.id).length-openTasks(b.id).length)[0];
+  S.tasks.unshift({id:"T"+Date.now(),apt:r.apt,kind:"Checkout clean",who:who.id,items:CHECKOUT_LIST.map(t=>({t,done:false})),status:"todo",at:nowIso()});
+  send(`Guest · ${g.name}`, `Thanks for staying with us, ${first(g.name)}. Receipt for ${r.ref}: ${N(resTotal(r))} paid.${c.held?` Caution refund: ${N(c.refund)}.`:""}`);
+  send(`Housekeeper · ${who.name}`, `New job: checkout clean in ${ap.name}.`);
+  act("ops",`Checked out ${g.name} from ${ap.name}`);
+  save(); closeSheet(); render();
+  toast(`${g.name} checked out. Cleaning job sent to ${first(who.name)}.`, `${c.held?`Caution refund ${N(c.refund)}. `:""}${ap.name} shows as being cleaned until it's marked ready.`);
+}
+
+function sheetPay(ref){
+  const r = resv(ref), g = guest(r.guest), b = resBal(r);
+  openSheet(`<h2>Record payment</h2><p class="small muted">${esc(g.name)} · ${esc(apt(r.apt).name)} · ${r.ref}</p>
+    <div style="margin-top:10px"><div class="sum"><span>Total</span><span>${N(resTotal(r))}</span></div><div class="sum"><span>Paid</span><span>${N(resPaid(r))}</span></div><div class="sum total"><span>Balance</span><span>${N(b)}</span></div></div>
+    <div class="f2"><label class="field"><span>Amount (₦)</span><input id="pamt" inputmode="numeric" value="${b}"></label><label class="field"><span>Method</span><select id="pmeth"><option>Transfer</option><option>POS</option><option>Cash</option></select></label></div>
+    <div id="perr"></div>
+    <div class="foot"><button class="btn plain" data-act="close">Cancel</button><button class="btn go" data-act="dopay" data-id="${ref}">Record payment</button></div>`);
+}
+function doPay(ref){
+  const r = resv(ref), b = resBal(r), amt = num($("#pamt").value);
+  if (!amt) return err("#perr","Enter an amount.");
+  if (amt > b) return err("#perr",`That's more than the ${N(b)} balance.`);
+  S.pays.push({id:"P"+Date.now(),ref,amount:amt,method:$("#pmeth").value,at:nowIso()});
+  send(`Guest · ${guest(r.guest).name}`, `Payment received: ${N(amt)} for ${r.ref}. ${resBal(r)?`Balance ${N(resBal(r))}.`:"Fully paid, thank you."}`);
+  act("ops",`Recorded ${N(amt)} from ${guest(r.guest).name}`);
+  save(); closeSheet(); render();
+  toast(`${N(amt)} recorded for ${guest(r.guest).name}`, `Receipt ${SENT}`);
+}
+
+function sheetCancel(ref){
+  const r = resv(ref), g = guest(r.guest), paid = resPaid(r);
+  const hours = (new Date(r.from+"T14:00:00+01:00") - Date.now())/36e5;
+  const pct = r.from===TODAY || hours<=0 ? 0 : hours>72 ? 1 : .5;
+  const due = Math.round(paid*pct);
+  openSheet(`<h2>Cancel ${r.ref}</h2><p class="small muted">${esc(g.name)} · ${esc(apt(r.apt).name)} · ${fd(r.from)} – ${fd(r.to)}</p>
+    <div class="msg warn">${pct===1?"More than 72 hours before arrival: <b>full refund</b>.":pct===.5?"Within 72 hours of arrival: <b>50% refund</b>.":"Same-day cancellation: <b>no refund</b>."} <span class="tiny">(Draft policy until management approves it.)</span></div>
+    <div style="margin-top:12px"><div class="sum"><span>Paid</span><span>${N(paid)}</span></div><div class="sum total"><span>Refund by policy</span><span>${N(due)}</span></div></div>
+    <label class="field"><span>Refund to give (₦) — the manager can change it</span><input id="xamt" inputmode="numeric" value="${due}"></label><div id="xerr"></div>
+    <div class="foot"><button class="btn plain" data-act="close">Keep booking</button><button class="btn dark" data-act="docancel" data-id="${ref}">Cancel booking</button></div>`);
+}
+function doCancel(ref){
+  const r = resv(ref), paid = resPaid(r), amt = num($("#xamt").value);
+  if (amt > paid) return err("#xerr",`Can't refund more than the ${N(paid)} paid.`);
+  r.status = "cancelled";
+  if (amt) S.pays.push({id:"P"+Date.now(),ref,amount:-amt,method:"Refund",at:nowIso()});
+  send(`Guest · ${guest(r.guest).name}`, `Your booking ${r.ref} has been cancelled.${amt?` Refund of ${N(amt)} is on its way.`:""}`);
+  act("ops",`Cancelled ${r.ref}`);
+  save(); closeSheet(); render();
+  toast(`${r.ref} cancelled. ${apt(r.apt).name} is free again.`, amt ? `${N(amt)} refund recorded.` : "");
+}
+
+function sheetGuest(id){
+  const g = guest(id); const rs = S.res.filter(r=>r.guest===id).sort((a,b)=>b.from.localeCompare(a.from));
+  openSheet(`<h2>${esc(g.name)}</h2><p class="small muted">${esc(g.phone)}${g.idNo?` · ${esc(g.idType)} ${esc(g.idNo)}`:""}</p>
+    <div style="margin-top:12px">${rs.map(r=>`<div class="row"><div class="main"><div class="t">${esc(apt(r.apt).name)} · ${fd(r.from)} – ${fd(r.to)}</div><div class="s">${r.ref} · ${esc(r.source)} · paid ${N(resPaid(r))}${resBal(r)?` · owes ${N(resBal(r))}`:""}</div></div>${resPill(r)}</div>`).join("")}</div>
+    <p class="note">${ic("info")}<span>After they leave, returning guests get a thank-you and a repeat-booking offer on WhatsApp.</span></p>
+    <div class="foot"><button class="btn go" data-act="newresfor" data-id="${id}">Book again</button></div>`);
+}
+function sheetTask(){
+  const hks = S.staff.filter(s=>s.role==="Housekeeper");
+  openSheet(`<h2>New housekeeping job</h2>
+    <label class="field"><span>Apartment</span><select id="tapt">${S.apts.map(a=>`<option value="${a.id}">${esc(a.name)} · ${STATUS_TXT[aptStatus(a.id)]}</option>`).join("")}</select></label>
+    <label class="field"><span>Job</span><select id="tkind"><option>Daily clean</option><option>Checkout clean</option></select></label>
+    <label class="field"><span>Give to</span><select id="twho">${hks.map(h=>`<option value="${h.id}">${esc(h.name)} · ${openTasks(h.id).length} open</option>`).join("")}</select></label>
+    <div class="foot"><button class="btn plain" data-act="close">Cancel</button><button class="btn go" data-act="savetask">Send job</button></div>`);
+}
+function sheetForm(title, sub, fields, actName, btn="Save"){
+  openSheet(`<h2>${title}</h2><p class="small muted">${sub}</p>${fields}<div id="ferr"></div>
+  <div class="foot"><button class="btn plain" data-act="close">Cancel</button><button class="btn go" data-act="${actName}">${btn}</button></div>`);
+}
+const fText = (id,label,ph="") => `<label class="field"><span>${label}</span><input id="${id}" placeholder="${ph}"></label>`;
+const fArea = (id,label,ph="") => `<label class="field"><span>${label}</span><textarea id="${id}" placeholder="${ph}"></textarea></label>`;
+const aptSelect = (id,label) => `<label class="field"><span>${label}</span><select id="${id}">${S.apts.map(a=>`<option value="${a.id}">${esc(a.name)}${inHouse(a.id)?` · ${esc(guest(inHouse(a.id).guest).name)}`:""}</option>`).join("")}<option value="">Not for an apartment</option></select></label>`;
+const v = id => ($("#"+id)?.value || "").trim();
+
+/* ================= render & events ================= */
+function render(){
+  renderDemo();
+  const app = document.getElementById("app");
+  const ae = document.activeElement, keep = ae && ae.dataset && ae.dataset.input, pos = keep ? ae.selectionStart : 0;
+  app.innerHTML = V.role==="director" ? vDirector() : V.role==="manager" ? vManager() : V.role==="housekeeper" ? vHousekeeper() : V.role==="security" ? vSecurity() : vSite();
+  if (keep){ const el = app.querySelector(`[data-input="${keep}"]`); if (el){ el.focus(); el.setSelectionRange(pos,pos); } }
+  saveView();
+}
+const logIt = (kind, text, extra={}) => { S.log.unshift(Object.assign({id:"L"+Date.now(),kind,text,who:"sec1",at:nowIso()}, extra)); };
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b || b.disabled) return;
+  const id = b.dataset.id, a = b.dataset.act;
+  const go = () => { save(); render(); };
+  switch(a){
+    case "close": closeSheet(); break;
+    case "role": V.role = id; V.page = DEFAULT_PAGE[id]; V.task = null; render(); window.scrollTo({top:0}); break;
+    case "reset": S = seed(); save(); V.task = null; V.site = {step:"search",from:addDays(TODAY,1),to:addDays(TODAY,3)}; render(); toast("Demo reset to the starting sample data."); break;
+    case "page": V.page = id; V.task = null; render(); window.scrollTo({top:0}); break;
+    case "restab": V.resTab = id; render(); break;
+    case "reptab": V.repTab = id; render(); break;
+    /* reservations */
+    case "newres": sheetNewRes({apt:b.dataset.apt, from:b.dataset.from}); break;
+    case "newresfor": { const g = guest(id); sheetNewRes({}); $("#rname").value = g.name; $("#rphone").value = g.phone; break; }
+    case "pickalt": $("#rapt").value = id; checkRes(); break;
+    case "saveres": saveRes(); break;
+    case "checkin": sheetCheckin(id); break;
+    case "docheckin": doCheckin(id); break;
+    case "checkout": sheetCheckout(id); break;
+    case "cocheck": b.setAttribute("aria-checked", b.getAttribute("aria-checked")==="true"?"false":"true"); coUpdate($("#obtn").dataset.id); break;
+    case "docheckout": doCheckout(id); break;
+    case "paynow": sheetPay(id); break;
+    case "dopay": doPay(id); break;
+    case "cancel": sheetCancel(id); break;
+    case "docancel": doCancel(id); break;
+    case "guest": sheetGuest(id); break;
+    /* apartments & housekeeping */
+    case "aptready": { const ap = apt(id); ap.state = "ready"; S.tasks.filter(t=>t.apt===id && t.status!=="done").forEach(t=>{ t.status="done"; t.doneAt=nowIso(); t.items.forEach(i=>i.done=true); }); act("ops",`Marked ${ap.name} ready`); go(); toast(`${ap.name} is ready for guests.`); break; }
+    case "aptmaint": { const ap = apt(id); ap.state = "maintenance"; act("ops",`Took ${ap.name} out for maintenance`); go(); toast(`${ap.name} can't be booked until it's back in use.`); break; }
+    case "newtask": sheetTask(); break;
+    case "savetask": { const ap = v("tapt"), k = v("tkind"), w = v("twho"); S.tasks.unshift({id:"T"+Date.now(),apt:ap,kind:k,who:w,items:(k==="Checkout clean"?CHECKOUT_LIST:REFRESH_LIST).map(t=>({t,done:false})),status:"todo",at:nowIso()}); if (k==="Checkout clean" && aptStatus(ap)!=="occupied") apt(ap).state="cleaning"; send(`Housekeeper · ${staff(w).name}`,`New job: ${k.toLowerCase()} in ${apt(ap).name}.`); closeSheet(); go(); toast(`Job sent to ${first(staff(w).name)}.`, SENT); break; }
+    case "reassign": { const t = S.tasks.find(x=>x.id===id); const other = S.staff.find(s=>s.role==="Housekeeper" && s.id!==t.who); t.who = other.id; go(); toast(`${apt(t.apt).name} given to ${first(other.name)}.`); break; }
+    /* money */
+    case "newexp": sheetForm("Add expense", `Over ${N(S.rules.approvalLimit)} goes to the Director for approval.`, `<label class="field"><span>Category</span><select id="ecat">${EXP_CATS.map(c=>`<option>${c}</option>`).join("")}</select></label>${fText("ewhat","What for","e.g. Generator diesel")}<div class="f2"><label class="field"><span>Amount (₦)</span><input id="eamt" inputmode="numeric"></label><label class="field"><span>Date</span><input id="eday" type="date" value="${TODAY}" max="${TODAY}"></label></div>`, "saveexp", "Add expense"); break;
+    case "saveexp": { const w = v("ewhat"), m = num(v("eamt")), d = v("eday") || TODAY; if (!w || !m) return err("#ferr","Enter what it was for and the amount."); const st = m > S.rules.approvalLimit ? "pending" : "approved"; S.exps.push({id:"E"+Date.now(),cat:v("ecat"),what:w,amount:m,day:d,status:st}); if (st==="pending") send("Director",`Approval needed: ${w}, ${N(m)}.`); closeSheet(); go(); toast(st==="pending" ? `${N(m)} sent to the Director for approval.` : `${N(m)} expense added.`, st==="pending" ? SENT : ""); break; }
+    case "approve": case "reject": { const ex = S.exps.find(x=>x.id===id); ex.status = a==="approve" ? "approved" : "rejected"; act("dir",`${a==="approve"?"Approved":"Rejected"} ${ex.what}`); go(); toast(`${ex.what}: ${ex.status}.`, a==="approve" ? "It now counts in the reports." : ""); break; }
+    case "rule": b.setAttribute("aria-checked", b.getAttribute("aria-checked")==="true"?"false":"true"); break;
+    case "saverules": { S.rules.fullPayFirst = document.querySelector("[data-act=rule]").getAttribute("aria-checked")==="true"; const c = num(document.getElementById("rcaution").value), l = num(document.getElementById("rlimit").value); S.rules.caution = c; if (l) S.rules.approvalLimit = l; go(); toast("Rules saved."); break; }
+    case "saverates": { document.querySelectorAll("[data-rate]").forEach(i => { const x = num(i.value); if (x) apt(i.dataset.rate).rate = x; }); document.querySelectorAll("[data-wknd]").forEach(i => { const x = num(i.value); if (x) apt(i.dataset.wknd).wknd = x; }); go(); toast("Rates saved. New bookings use the new prices."); break; }
+    case "newstaff": sheetForm("Add staff", "They get their own sign-in and only see their own work.", `${fText("sname","Full name")}<label class="field"><span>Role</span><select id="srole"><option>Housekeeper</option><option>Security (day)</option><option>Security (night)</option><option>Operations Manager</option></select></label>`, "savestaff", "Add"); break;
+    case "savestaff": { const n = v("sname"), r = v("srole"); if (!n) return err("#ferr","Enter a name."); const access = r==="Housekeeper"?"Sees only their own cleaning jobs":r.startsWith("Security")?"Logs arrivals, departures, visitors, vehicles and incidents":"Runs bookings, guests, payments, housekeeping, expenses and reports"; S.staff.push({id:"S"+Date.now(),name:n,role:r,access}); send(`Staff · ${n}`,`You've been added to Tarmac Luxury Apartments as ${r}. Sign in here: (link)`); closeSheet(); go(); toast(`${n} added.`, `Sign-in link ${SENT}`); break; }
+    /* housekeeper */
+    case "hk": V.hk = id; V.task = null; render(); break;
+    case "opentask": V.task = id; render(); if (innerWidth < 900) window.scrollTo({top:0}); break;
+    case "hkback": V.task = null; render(); break;
+    case "tick": { const t = S.tasks.find(x=>x.id===id); const it = t.items[+b.dataset.i]; it.done = !it.done; V.task = t.id; if (t.status==="todo"){ t.status = "doing"; act(t.who,`Started ${apt(t.apt).name}`); } go(); break; }
+    case "finish": { const t = S.tasks.find(x=>x.id===id); t.status = "done"; t.doneAt = nowIso(); if (aptStatus(t.apt)!=="occupied") apt(t.apt).state = "ready"; act(t.who,`Finished ${apt(t.apt).name}`); go(); toast(`${apt(t.apt).name} is done.`, t.kind==="Checkout clean" ? "It now shows as ready for the next guest." : "The manager can see it."); break; }
+    case "problem": sheetForm("Report a problem", `${esc(apt(id).name)} · goes straight to the manager`, fArea("ptext","What's wrong","e.g. Shower is leaking, bedroom bulb is out"), "saveproblem", "Send"); sheetEl.dataset.apt = id; break;
+    case "saveproblem": { const t = v("ptext"); if (!t) return err("#ferr","Say what the problem is."); const ap = sheetEl.dataset.apt; S.log.unshift({id:"L"+Date.now(),kind:"Problem",text:`${apt(ap).name}: ${t}`,who:V.hk,at:nowIso()}); send("Operations Manager",`Problem in ${apt(ap).name}: ${t}`); act(V.hk,`Reported a problem in ${apt(ap).name}`); closeSheet(); go(); toast("Sent to the manager and the Director.", SENT); break; }
+    /* security */
+    case "arrive": { const r = resv(id), g = guest(r.guest); logIt("Arrival",`${g.name} arrived for ${apt(r.apt).name}`,{ref:r.ref}); send("Operations Manager",`${g.name} is at the gate for ${apt(r.apt).name}.`); act("sec1",`Logged ${g.name}'s arrival`); go(); toast(`${g.name}'s arrival logged.`, "The manager sees “At the gate” and can check them in."); break; }
+    case "leave": { const r = resv(id), g = guest(r.guest); logIt("Departure",`${g.name} left ${apt(r.apt).name}${r.status==="out"?"":" (not checked out yet)"}`,{ref:r.ref,final:true}); if (r.status!=="out") send("Operations Manager",`${g.name} left ${apt(r.apt).name} without checking out.`); act("sec1",`Logged ${g.name} leaving`); go(); toast(`${g.name}'s departure logged.`, r.status==="out" ? "" : "Flagged to the manager: left before checking out."); break; }
+    case "visitor": sheetForm("Someone came in", "A visitor, delivery or worker", `${fText("vname","Their name")}${aptSelect("vapt","Here for")}${fText("vwhy","Why they came","e.g. Food delivery, friend, repair")}${fText("vplate","Car plate (if they drove in)","e.g. ABC 123 XY")}`, "savevisitor"); break;
+    case "savevisitor": { const n = v("vname"), ap = v("vapt"), why = v("vwhy"), pl = v("vplate").toUpperCase(); if (!n) return err("#ferr","Enter their name."); logIt("Visitor",`${n} visiting ${ap?apt(ap).name:"the office"}${why?` · ${why}`:""}${pl?` · car ${pl}`:""}`,{visitor:n}); act("sec1","Logged a visitor"); closeSheet(); go(); toast("Visitor logged.", "Tap “Left” when they go out."); break; }
+    case "visitorout": { const l = S.log.find(x=>x.id===id); l.out = nowIso(); go(); toast(`${l.visitor} left at ${tm(l.out)}.`); break; }
+    case "vehicle": sheetForm("Log a vehicle", "Plate number and who it's for", `${fText("cplate","Plate number","e.g. ABC 123 XY")}${fText("ctype","Vehicle","e.g. Toyota Camry, black")}${aptSelect("capt","For")}`, "savevehicle"); break;
+    case "savevehicle": { const p = v("cplate").toUpperCase(), t = v("ctype"), ap = v("capt"); if (!p) return err("#ferr","Enter the plate number."); logIt("Vehicle",`${p}${t?` · ${t}`:""}${ap?` · ${apt(ap).name}`:""}`); act("sec1",`Logged vehicle ${p}`); closeSheet(); go(); toast(`Vehicle ${p} logged.`); break; }
+    case "incident": sheetForm("Report a problem", "Goes straight to the manager and the Director", `${fArea("itext","What happened")}${fText("iwhere","Where","e.g. Main gate, Apartment 4")}${fText("iact","What you did about it","e.g. Called the electrician")}`, "saveincident", "Send"); break;
+    case "saveincident": { const t = v("itext"); if (!t) return err("#ferr","Describe what happened."); const w = v("iwhere"); logIt("Incident",`${t}${w?` (${w})`:""}`,{action:v("iact")}); send("Director",`Incident reported: ${t}`); act("sec1","Reported an incident"); closeSheet(); go(); toast("Incident reported.", `The Director sees it now. ${SENT}`); break; }
+    case "handover": sheetForm("End my shift", "Anything the next shift needs to know", fArea("htext","Notes","e.g. Visitor for Apartment 2 still inside. Gate light needs fixing."), "savehandover", "Hand over"); break;
+    case "savehandover": { const t = v("htext"); if (!t) return err("#ferr","Write a short note for the next shift."); logIt("Handover",t); act("sec1","Handed over the shift"); closeSheet(); go(); toast("Handover saved for the night shift."); break; }
+    /* guest site */
+    case "sitefind": render(); break;
+    case "sitepick": V.site.apt = id; V.site.step = "details"; render(); window.scrollTo({top:0}); break;
+    case "siteback": V.site.step = "search"; render(); break;
+    case "sitenew": V.site = {step:"search",from:addDays(TODAY,1),to:addDays(TODAY,3)}; render(); break;
+    case "sitepay": {
+      const s = V.site, name = document.getElementById("gname").value.trim(), phone = document.getElementById("gphone").value.trim(), box = document.getElementById("siteerr");
+      if (!name || !phone){ box.innerHTML = `<div class="msg bad">Enter your name and phone number.</div>`; return; }
+      if (conflictFor(s.apt,s.from,s.to)){ box.innerHTML = `<div class="msg bad">Sorry, someone just booked this apartment. Pick another.</div>`; return; }
+      const r = createRes(name, phone, s.apt, s.from, s.to, "Website");
+      S.pays.push({id:"P"+Date.now(),ref:r.ref,amount:resTotal(r),method:"Online",at:nowIso()});
+      send(`Guest · ${name}`, `Hi ${first(name)}, you're booked: ${apt(s.apt).name}, ${fd(s.from)} – ${fd(s.to)}. Reference ${r.ref}.`);
+      send("Operations Manager", `New website booking: ${name}, ${apt(s.apt).name}, ${fd(s.from)} – ${fd(s.to)}.`);
+      act("ops",`Website booking from ${name}`);
+      s.ref = r.ref; s.step = "done"; go(); window.scrollTo({top:0}); break;
+    }
+  }
+});
+document.addEventListener("input", e => { if (e.target.dataset.input === "q"){ V.q = e.target.value; render(); } });
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.dataset.site){ V.site[t.dataset.site] = t.value; if (t.dataset.site==="from" && V.site.to <= t.value) V.site.to = addDays(t.value,1); render(); }
+});
+document.addEventListener("keydown", e => {
+  const tr = e.target.closest && e.target.closest("tr[data-act]");
+  if (tr && (e.key==="Enter"||e.key===" ")){ e.preventDefault(); tr.click(); }
+});
+render();
+</script>
+</body>
+</html>
