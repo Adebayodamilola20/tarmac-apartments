@@ -1,0 +1,8 @@
+# Never upload secrets or test material to Vercel
+.env*
+!.env.example
+tools/
+prototype/
+docs/
+.convex/
+node_modules/

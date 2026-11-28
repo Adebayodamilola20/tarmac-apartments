@@ -9,7 +9,7 @@ Read these first, in this order:
 
 ## Working with the user (Damilola / Stephen, founder of Andril)
 - Keep replies short and direct, in plain words. He is often busy and on his phone.
-- He hates AI-looking design: generic templates, boxy UIs, gradients, emoji. Keep Tarmac's own colours: black, the white crest, and green #17803F.
+- He hates AI-looking design: generic templates, boxy UIs, gradients, emoji. Keep Tarmac's own colours: black, the white crest, and their website's royal blue #2623E7 (tarmacsecurity.ng). Green #17803F is only for "good" states (Ready, Paid, In house).
 - **Never add features he didn't ask for.** He has been angry about unrequested extras before (for example a "free pilot"). Suggest them in one line instead.
 - Everything must be **responsive on every device** (phone, tablet, laptop, wide screen). He was angry when the Director view was phone-width on a laptop.
 - Explain things in plain language. The client (Tarmac's MD and staff) is not technical.

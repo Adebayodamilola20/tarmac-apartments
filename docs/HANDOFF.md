@@ -37,5 +37,24 @@ Last updated: 20 Nov 2026 (moved from the Mac mini to the MacBook).
 ## Next step
 Start the **real build**, following `BUILD_PLAN.md`. Stage 1 is the foundation, with auth, apartments, bookings and the conflict check. Show the user working screens early and often. Deploy a preview on Vercel so he can show the MD on a phone.
 
+## Stage 1 progress (22 Nov 2026)
+- The real app lives in the repo root: Next.js 16 (`src/`) + Convex (`convex/`). The prototype is untouched.
+- Convex project **`tarmac-apartments`** under team `tarmac-security`, **dev deployment only** (`groovy-opossum-954`). No production deploy and no Vercel yet. The user said to wait until he says so.
+- Done:
+  - Staff login, built in-house rather than with the Convex Auth library:
+    - PBKDF2 password hashes
+    - locked for 15 minutes after 5 wrong tries
+    - roles checked in every server function
+  - App shell with each role's menu.
+  - Apartments: 14-day calendar, tap a free day to book, and Mark ready / Maintenance.
+  - Reservations list.
+  - New reservation: live conflict check, free alternatives and weekday/weekend price, with the same check repeated on the server.
+  - Staff & settings: add housekeepers or security, and edit nightly rates.
+  - Seed with 8 sample apartments and the default rules.
+- Screens for later stages show "Coming in Stage N".
+- Test logins (dev only) are in `.env.test.local`, which git ignores. Reset one with `npx convex run auth:resetPassword '{"email":"…","password":"…"}'`.
+- Test: run `npm run build && npx next start -p 3123`, then `cd tools && NEXT_PUBLIC_CONVEX_URL=… MANAGER_EMAIL=… MANAGER_PASS=… node e2e-app.js`. It has 21 checks plus a sweep for sideways scrolling at 10 widths.
+- The session token is kept in the browser's localStorage and sent with every call. The server checks it every time.
+
 ## Waiting on Tarmac
 The real apartment list and prices, staff names, policies, and photos. See `OPEN_QUESTIONS.md`. Build with defaults now and swap in real data later.
