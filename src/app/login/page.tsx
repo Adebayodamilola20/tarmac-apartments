@@ -2,7 +2,7 @@
 
 import { useAction } from "convex/react";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { api } from "@convex/_generated/api";
 import { useToast } from "@/components/ui";
 import { first } from "@/lib/format";
@@ -22,6 +22,9 @@ export default function Login() {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
   const [slide, setSlide] = useState(0);
+  // False until the page's code has loaded. Until then the button can't be pressed,
+  // so a quick tap on a slow phone never does nothing (or puts the password in the address).
+  const ready = useSyncExternalStore(() => () => {}, () => true, () => false);
   const [justSignedIn, setJustSignedIn] = useState(false);
   const toast = useToast();
 
@@ -85,7 +88,7 @@ export default function Login() {
       </section>
 
       <section className="auth-side">
-        <form className="auth-form" onSubmit={submit} noValidate>
+        <form className="auth-form" method="post" onSubmit={submit} noValidate>
           <h2>Sign in</h2>
           <p className="muted">Use the email and password you were given. You&apos;ll only see your own work.</p>
           <label className="field"><span>Email</span>
@@ -98,7 +101,7 @@ export default function Login() {
             </span>
           </label>
           {error ? <div className="msg bad" role="alert">{error}</div> : null}
-          <button className="btn go wide" disabled={busy}>{busy ? "Signing in…" : "Sign in"}</button>
+          <button className="btn go wide" disabled={busy || !ready}>{busy ? "Signing in…" : ready ? "Sign in" : "Loading…"}</button>
           <p className="auth-foot">Staff only.</p>
         </form>
       </section>
