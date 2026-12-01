@@ -22,7 +22,7 @@ export default function Apartments() {
   const setState = useMutation(api.apartments.setState);
   const [pre, setPre] = useState<Prefill>(null);
   const [adding, setAdding] = useState(false);
-  const canEdit = me?.role === "manager";
+  const canEdit = (me?.role === "manager" || me?.role === "director");
 
   const mark = async (aptId: Id<"apartments">, state: "ready" | "maintenance", name: string) => {
     try {

@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { api } from "@convex/_generated/api";
 import { useToast } from "@/components/ui";
-import { first } from "@/lib/format";
 import { HOME, useSession } from "@/lib/session";
 
 // Photos from tarmacsecurity.ng (their own slider), with the phone-number banner cropped off.
@@ -30,7 +29,7 @@ export default function Login() {
 
   useEffect(() => {
     if (!me) return;
-    if (justSignedIn) toast(`Signed in. Welcome, ${first(me.name)}.`);
+    if (justSignedIn) toast(`Signed in. Welcome, ${me.name}.`);
     router.replace(HOME[me.role]);
   }, [me, router, justSignedIn, toast]);
 

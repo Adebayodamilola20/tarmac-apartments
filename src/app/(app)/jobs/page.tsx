@@ -13,7 +13,12 @@ export default function Jobs() {
   const { token, me } = useSession();
   const toast = useToast();
   const jobs = useQuery(api.housekeeping.mine, { token });
-  const tick = useMutation(api.housekeeping.tick);
+  // Show the tick straight away; the server confirms it in the background.
+  const tick = useMutation(api.housekeeping.tick).withOptimisticUpdate((store, { token: tk, taskId, i }) => {
+    const cur = store.getQuery(api.housekeeping.mine, { token: tk });
+    if (!cur) return;
+    store.setQuery(api.housekeeping.mine, { token: tk }, cur.map((j) => j._id !== taskId ? j : { ...j, status: "doing" as const, items: j.items.map((x, k) => (k === i ? { ...x, done: !x.done } : x)) }));
+  });
   const finish = useMutation(api.housekeeping.finish);
   const [picked, setPicked] = useState<Id<"tasks"> | null>(null);
   const [problemFor, setProblemFor] = useState<{ aptId: Id<"apartments">; apt: string } | null>(null);
@@ -50,7 +55,7 @@ export default function Jobs() {
               <button className="back" onClick={() => setPicked(null)}><Icon k="back" />My jobs</button>
               <div className="head"><div><h2 style={{ fontSize: 22 }}>{t.apt}</h2><p className="small muted">{t.kind} · {n} of {t.items.length} done</p></div>{t.status === "done" ? <Pill cls="ok">Done</Pill> : null}</div>
               {t.items.map((it, i) => (
-                <button key={i} className="check" role="checkbox" aria-checked={it.done} disabled={t.status === "done"} onClick={() => run(() => tick({ token, taskId: t._id, i }))}>
+                <button key={i} className="check" role="checkbox" aria-checked={it.done} disabled={t.status === "done"} onClick={() => { setPicked(t._id); run(() => tick({ token, taskId: t._id, i })); }}>
                   <span className="box"><Icon k="check" /></span><span className="lbl">{it.t}</span>
                 </button>
               ))}

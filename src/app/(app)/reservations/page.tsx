@@ -30,14 +30,14 @@ export default function Reservations() {
   const [tab, setTab] = useState<Tab>("upcoming");
   const [pre, setPre] = useState<Prefill>(null);
   const [desk, setDesk] = useState<DeskAction>(null);
-  const canAct = me?.role === "manager";
+  const canAct = (me?.role === "manager" || me?.role === "director");
   const data = useQuery(api.reservations.list, { token, tab });
   const today = lagosToday();
 
   return (
     <>
       <PageHead title="Reservations" sub={data ? `${data.active} active booking${data.active === 1 ? "" : "s"}` : " "}>
-        {me?.role === "manager" ? <button className="btn go" onClick={() => setPre({})}><Icon k="plus" />New reservation</button> : null}
+        {(me?.role === "manager" || me?.role === "director") ? <button className="btn go" onClick={() => setPre({})}><Icon k="plus" />New reservation</button> : null}
       </PageHead>
       <div className="tabs" role="group">
         {TABS.map(([k, t]) => <button key={k} aria-pressed={tab === k} onClick={() => setTab(k)}>{t}</button>)}

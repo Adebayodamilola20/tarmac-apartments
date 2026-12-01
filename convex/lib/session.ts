@@ -52,6 +52,8 @@ export async function staffForToken(ctx: QueryCtx, token: string) {
 export async function requireStaff(ctx: QueryCtx, token: string, roles?: Role[]) {
   const staff = await staffForToken(ctx, token);
   if (!staff) throw new ConvexError("Please sign in again.");
-  if (roles && !roles.includes(staff.role)) throw new ConvexError("Your account doesn't have access to this.");
+  // The Director can see and do everything the Operations Manager can.
+  const allowed = !roles || roles.includes(staff.role) || (staff.role === "director" && roles.includes("manager"));
+  if (!allowed) throw new ConvexError("Your account doesn't have access to this.");
   return staff;
 }

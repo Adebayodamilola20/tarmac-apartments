@@ -313,3 +313,14 @@ main{ container-type:inline-size; }
   .receipt{ padding:0; }
   .receipt-card{ border:0; padding:0; }
 }
+
+/* Sidebar: full height down the left edge, not a floating card */
+.shell{ max-width:none; padding:0; gap:0; grid-template-columns:256px minmax(0,1fr); }
+.side{ position:sticky; top:0; height:100vh; height:100dvh; border-radius:0; padding:20px 12px; display:flex; flex-direction:column; overflow-y:auto; }
+.side .who{ margin-top:auto; }
+.shell > main{ padding:24px clamp(16px,3vw,40px) 72px; width:100%; max-width:1440px; }
+@media (max-width:1023px){
+  .shell{ grid-template-columns:minmax(0,1fr); }
+  .side{ position:sticky; top:0; z-index:20; height:auto; border-radius:0; padding:10px var(--gutter) 8px; overflow:visible; }
+  .shell > main{ padding:16px var(--gutter) 72px; }
+}
