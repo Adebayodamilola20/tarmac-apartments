@@ -1,10 +1,18 @@
 import { ConvexError, v } from "convex/values";
-import { mutation, query } from "./_generated/server";
+import type { Id } from "./_generated/dataModel";
+import { mutation, query, type QueryCtx } from "./_generated/server";
 import { requireStaff } from "./lib/session";
 import { logActivity } from "./lib/money";
 import { lagosToday } from "./lib/stay";
 
 const dayStart = (day: string) => Date.parse(day + "T00:00:00+01:00");
+
+// A guard is on shift from "Start my shift" until "End my shift" (looked back over 36 hours).
+export async function shiftSince(ctx: QueryCtx, staffId: Id<"staff">) {
+  const recent = await ctx.db.query("log").withIndex("by_at", (q) => q.gte("at", Date.now() - 36 * 3600e3)).collect();
+  const last = recent.filter((l) => l.staffId === staffId && (l.kind === "Shift" || l.kind === "Handover")).sort((a, b) => b.at - a.at)[0];
+  return last && last.kind === "Shift" ? last.at : null;
+}
 
 // Security: three buttons, guests expected, guests leaving, visitors on site, today's log.
 export const gate = query({
@@ -29,6 +37,7 @@ export const gate = query({
     const apts = (await ctx.db.query("apartments").withIndex("by_sort").collect()).map((a) => a.name);
     return {
       me: { name: me.name, title: me.title },
+      shiftSince: await shiftSince(ctx, me._id),
       expected, leaving,
       visitors: named.filter((l) => l.kind === "Visitor" && !l.out),
       handover,
@@ -104,12 +113,25 @@ export const incident = mutation({
   },
 });
 
+export const startShift = mutation({
+  args: { token: v.string() },
+  handler: async (ctx, { token }) => {
+    const me = await requireStaff(ctx, token, ["security"]);
+    if (await shiftSince(ctx, me._id)) throw new ConvexError("You're already on shift.");
+    await ctx.db.insert("log", { kind: "Shift", text: `${me.name} started ${me.title.toLowerCase().includes("night") ? "night" : "day"} shift`, staffId: me._id, at: Date.now() });
+    await logActivity(ctx, me._id, "Started shift");
+  },
+});
+
 export const endShift = mutation({
   args: { token: v.string(), note: v.string() },
   handler: async (ctx, { token, note }) => {
     const me = await requireStaff(ctx, token, ["security"]);
+    const since = await shiftSince(ctx, me._id);
+    if (!since) throw new ConvexError("You haven't started a shift.");
     if (!note.trim()) throw new ConvexError("Write a short note for the next guard.");
     await ctx.db.insert("log", { kind: "Handover", text: note.trim(), staffId: me._id, at: Date.now() });
     await logActivity(ctx, me._id, "Ended shift");
+    return { minutes: Math.round((Date.now() - since) / 60000) };
   },
 });

@@ -2,14 +2,17 @@
 
 import { useMutation, useQuery } from "convex/react";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { api } from "@convex/_generated/api";
 import { LogRow } from "@/components/LogRow";
-import { Card, Count, PageHead, Sheet, useToast } from "@/components/ui";
+import { Card, Count, Icon, PageHead, Sheet, useToast } from "@/components/ui";
 import { errText, first, initials, longDate, tm } from "@/lib/format";
 import { useSession } from "@/lib/session";
 
 type Form = "visitor" | "incident" | "handover" | null;
+
+// "2h 14m" from milliseconds
+const dur = (ms: number) => { const m = Math.max(0, Math.floor(ms / 60000)); return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}m`; };
 
 // Security: kept simple, three buttons plus Arrived / Left for expected guests.
 export default function Gate() {
@@ -19,16 +22,36 @@ export default function Gate() {
   const arrived = useMutation(api.security.arrived);
   const left = useMutation(api.security.left);
   const visitorOut = useMutation(api.security.visitorOut);
+  const startShift = useMutation(api.security.startShift);
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 30_000); return () => clearInterval(t); }, []);
   const [form, setForm] = useState<Form>(null);
   const run = async (fn: () => Promise<void>) => { try { await fn(); } catch (e) { toast(errText(e)); } };
   return (
     <>
       <PageHead title={g ? `${first(g.me.name)}, ${g.me.title.replace(/^Security\s*\(?|\)?$/g, "").trim() || "on duty"}` : " "} sub={longDate()} />
-      <div className="actions">
-        <button className="btn dark" id="g-visitor" onClick={() => setForm("visitor")}>Someone came in</button>
-        <button className="btn plain" id="g-incident" onClick={() => setForm("incident")}>Report a problem</button>
-        <button className="btn plain" id="g-handover" onClick={() => setForm("handover")}>End my shift</button>
-      </div>
+      {g ? (
+        <section className="hero shiftcard">
+          {g.shiftSince ? <>
+            <div className="hero-top">
+              <div><p className="muted small">On shift</p><div className="big" id="shift-time">{dur(now - g.shiftSince)}</div></div>
+              <p className="muted small">Since {tm(g.shiftSince)}</p>
+            </div>
+            <div className="actions" style={{ marginTop: 18 }}>
+              <button className="btn go" id="g-visitor" onClick={() => setForm("visitor")}><Icon k="plus" />Log a visitor</button>
+              <button className="btn plain" id="g-incident" onClick={() => setForm("incident")}>Report a problem</button>
+              <button className="btn plain" id="g-handover" onClick={() => setForm("handover")}>End my shift</button>
+            </div>
+          </> : <>
+            <div className="hero-top">
+              <div><p className="muted small">You&apos;re off duty</p><div className="big" style={{ fontSize: "clamp(30px,4vw,44px)" }}>Start your shift to begin</div></div>
+            </div>
+            <div className="actions" style={{ marginTop: 18 }}>
+              <button className="btn go" id="g-start" onClick={() => run(async () => { await startShift({ token }); toast("Shift started", "The timer is running."); })}>Start my shift</button>
+            </div>
+          </>}
+        </section>
+      ) : null}
       {!g ? <p className="loading">Loading…</p> : <>
         {g.handover ? <Card title={`Handover from ${first(g.handover.who)}`} right={<Count>{tm(g.handover.at)}</Count>} style={{ marginTop: 14 }}><p>{g.handover.text}</p></Card> : null}
         <div className="grid">
@@ -82,14 +105,14 @@ function GateForm({ kind, apartments, onDone }: { kind: NonNullable<Form>; apart
     try {
       if (kind === "visitor") { const n = await visitor({ token, name: a, apt: b, why: c, plate: d }); toast(`${n} logged in`, d ? `Car ${d.toUpperCase()} noted.` : ""); }
       if (kind === "incident") { await incident({ token, what: a, where: b, action: c }); toast("Problem reported", "The manager and the Director can see it."); }
-      if (kind === "handover") { await endShift({ token, note: a }); toast("Shift ended", "The next guard will see your note."); }
+      if (kind === "handover") { const r = await endShift({ token, note: a }); toast(`Shift ended after ${dur(r.minutes * 60000)}`, "The next guard will see your note."); }
       onDone();
     } catch (e) { setError(errText(e)); }
   };
   return (
     <>
       {kind === "visitor" ? <>
-        <h2>Someone came in</h2>
+        <h2>Log a visitor</h2>
         <label className="field"><span>Name</span><input id="vname" value={a} onChange={(e) => setA(e.target.value)} /></label>
         <label className="field"><span>Visiting</span><select id="vapt" value={b} onChange={(e) => setB(e.target.value)}><option value="">Not for a guest</option>{apartments.map((x) => <option key={x}>{x}</option>)}</select></label>
         <label className="field"><span>Why</span><input id="vwhy" placeholder="e.g. delivery, visiting a guest" value={c} onChange={(e) => setC(e.target.value)} /></label>

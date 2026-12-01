@@ -314,13 +314,33 @@ main{ container-type:inline-size; }
   .receipt-card{ border:0; padding:0; }
 }
 
-/* Sidebar: full height down the left edge, not a floating card */
-.shell{ max-width:none; padding:0; gap:0; grid-template-columns:256px minmax(0,1fr); }
-.side{ position:sticky; top:0; height:100vh; height:100dvh; border-radius:0; padding:20px 12px; display:flex; flex-direction:column; overflow-y:auto; }
-.side .who{ margin-top:auto; }
-.shell > main{ padding:24px clamp(16px,3vw,40px) 72px; width:100%; max-width:1440px; }
-@media (max-width:1023px){
-  .shell{ grid-template-columns:minmax(0,1fr); }
-  .side{ position:sticky; top:0; z-index:20; height:auto; border-radius:0; padding:10px var(--gutter) 8px; overflow:visible; }
-  .shell > main{ padding:16px var(--gutter) 72px; }
-}
+/* Top bar + slide-out menu (hidden until the logo is tapped), on every screen size */
+.topbar{ position:sticky; top:0; z-index:40; background:var(--black); color:#fff; display:flex; align-items:center; gap:12px; min-height:60px; padding:8px var(--gutter); }
+.logo-btn{ display:flex; align-items:center; gap:10px; border:0; background:none; color:inherit; padding:4px 6px 4px 0; border-radius:12px; text-align:left; min-width:0; }
+.logo-btn .word{ white-space:nowrap; }
+.logo-btn .word small{ color:var(--on-black-muted); }
+.menu-ic{ display:grid; place-items:center; width:32px; height:32px; border-radius:9px; background:#262626; flex:none; margin-left:4px; }
+.menu-ic svg{ width:18px; height:18px; stroke:#fff; stroke-width:2; fill:none; stroke-linecap:round; }
+@media (hover:hover) and (pointer:fine){ .logo-btn:hover .menu-ic{ background:#333; } }
+.topbar-page{ margin-left:auto; font-size:14px; font-weight:600; color:var(--on-black-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+@media (max-width:520px){ .logo-btn .word small{ display:none; } .logo-btn .word{ font-size:15px; } .topbar-page{ display:none; } }
+.drawer-scrim{ position:fixed; inset:0; z-index:45; background:rgba(15,15,15,.42); opacity:0; pointer-events:none; transition:opacity 200ms ease; }
+.drawer-scrim.on{ opacity:1; pointer-events:auto; }
+.drawer{ position:fixed; top:0; left:0; bottom:0; z-index:50; width:min(300px,86vw); background:var(--black); color:#fff; padding:16px 12px; display:flex; flex-direction:column; overflow-y:auto; transform:translateX(-102%); transition:transform 260ms var(--ease-drawer); box-shadow:0 0 40px rgba(0,0,0,.25); }
+.drawer.open{ transform:none; }
+.drawer-brand{ display:flex; gap:10px; align-items:center; padding:0 6px 14px; border-bottom:1px solid var(--black-line); margin-bottom:10px; }
+.drawer-brand .word small{ color:var(--on-black-muted); }
+.drawer-x{ margin-left:auto; border:0; background:#262626; color:#fff; width:34px; height:34px; border-radius:50%; display:grid; place-items:center; flex:none; }
+.dnav{ display:grid; gap:2px; }
+.dnav .nl{ display:flex; align-items:center; gap:12px; padding:11px 12px; border-radius:12px; color:var(--on-black-muted); font-size:15px; font-weight:550; text-decoration:none; }
+.dnav .nl svg{ width:18px; height:18px; }
+.dnav .nl[aria-current="page"]{ background:#262626; color:#fff; }
+@media (hover:hover) and (pointer:fine){ .dnav .nl:hover{ color:#fff; } }
+.dwho{ display:flex; gap:10px; align-items:center; margin-top:auto; padding:14px 6px 2px; border-top:1px solid var(--black-line); font-size:14px; }
+.dwho .av{ width:34px; height:34px; background:#262626; color:#fff; font-size:13px; }
+.dwho small{ display:block; color:var(--on-black-muted); font-size:12px; }
+.dwho .out{ margin-left:auto; border:0; background:none; color:var(--on-black-muted); font-size:13px; text-decoration:underline; text-underline-offset:3px; padding:4px; white-space:nowrap; }
+main.page{ max-width:1440px; margin:0 auto; padding:24px clamp(16px,3vw,40px) 72px; }
+.shiftcard{ margin-bottom:14px; }
+.shiftcard .btn.plain{ background:var(--black-2); color:#fff; border-color:var(--black-line); }
+@media (max-width:380px){ .logo-btn .word{ white-space:normal; font-size:14px; line-height:1.15; } .logo-btn{ gap:8px; } }

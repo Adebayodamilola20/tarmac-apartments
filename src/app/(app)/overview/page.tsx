@@ -56,8 +56,8 @@ export default function Overview() {
         <Card title="Your staff right now">
           {o.people.length ? o.people.map((s) => (
             <div className="row" key={s._id}><div className="av">{initials(s.name)}</div>
-              <div className="main"><div className="t">{s.name}</div><div className="s">{s.line}{"lastAt" in s && s.lastAt ? ` · ${tm(s.lastAt)}` : ""}</div></div>
-              <Pill cls={s.state === "Working" || s.state === "Active" ? "ok" : s.state === "Next job" ? "late" : "idle"}>{s.state}</Pill></div>
+              <div className="main"><div className="t">{s.name}</div><div className="s">{"shiftSince" in s && s.shiftSince ? `On shift since ${tm(s.shiftSince)} · ` : ""}{s.line}{"lastAt" in s && s.lastAt ? ` · ${tm(s.lastAt)}` : ""}</div></div>
+              <Pill cls={s.state === "Working" || s.state === "Active" || s.state === "On shift" ? "ok" : s.state === "Next job" ? "late" : "idle"}>{s.state}</Pill></div>
           )) : <p className="empty">No staff added yet.</p>}
         </Card>
         <Card title="Money owed" right={<Count>{N(o.money.owed)}</Count>}>

@@ -106,6 +106,7 @@ export const fill = internalMutation({
 
     // Gate log
     await ctx.db.insert("log", { kind: "Handover", text: "Quiet night. Gate light near Apartment 6 is flickering. Penthouse guest came back at 1:10am.", staffId: sec2, at: at(T, 6, 55) });
+    await ctx.db.insert("log", { kind: "Shift", text: "Musa Danjuma started day shift", staffId: sec1, at: at(T, 7, 0) });
     await ctx.db.insert("log", { kind: "Departure", text: "Kemi Adeyemi went out (Apartment 7)", staffId: sec1, at: at(T, 8, 20) });
     await ctx.db.insert("log", { kind: "Visitor", text: "Peter Ali visiting Penthouse · delivery", staffId: sec1, at: at(T, 9, 55), visitor: "Peter Ali", out: at(T, 10, 5) });
     await ctx.db.insert("log", { kind: "Vehicle", text: "ABC 123 XY · Toyota Camry · Apartment 3 guest", staffId: sec1, at: at(T, 10, 30) });

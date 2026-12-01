@@ -5,6 +5,7 @@ import { requireStaff } from "./lib/session";
 import { isOverdue, money } from "./lib/money";
 import { addDays, lagosToday, nightsOf, SOURCES } from "./lib/stay";
 import { CATEGORIES } from "./expenses";
+import { shiftSince } from "./security";
 
 const dayStart = (day: string) => Date.parse(day + "T00:00:00+01:00");
 
@@ -38,6 +39,7 @@ export const overview = query({
     const staff = (await ctx.db.query("staff").collect()).filter((s) => s.active && s.role !== "director");
     const acts = await ctx.db.query("activity").withIndex("by_at", (q) => q.gte("at", dayStart(day))).order("desc").collect();
     const tasks = await ctx.db.query("tasks").collect();
+    const shifts = new Map(await Promise.all(staff.filter((s) => s.role === "security").map(async (s) => [s._id, await shiftSince(ctx, s._id)] as const)));
     const people = staff.map((s) => {
       const last = acts.find((a) => a.staffId === s._id);
       if (s.role === "housekeeper") {
@@ -47,6 +49,10 @@ export const overview = query({
         if (doing) return { _id: s._id, name: s.name, title: s.title, line: `Cleaning ${aptName} · ${doing.items.filter((i) => i.done).length} of ${doing.items.length} done`, state: "Working" };
         if (waiting) return { _id: s._id, name: s.name, title: s.title, line: `${waiting} job${waiting > 1 ? "s" : ""} waiting`, state: "Next job" };
         return { _id: s._id, name: s.name, title: s.title, line: last?.text ?? "No jobs right now", state: "Free" };
+      }
+      if (s.role === "security") {
+        const since = shifts.get(s._id) ?? null;
+        return { _id: s._id, name: s.name, title: s.title, line: since ? (last ? last.text : "On shift") : "Off duty", lastAt: since ? last?.at ?? null : null, shiftSince: since, state: since ? "On shift" : "Off duty" };
       }
       return { _id: s._id, name: s.name, title: s.title, line: last ? last.text : "Nothing logged today", lastAt: last?.at ?? null, state: last ? "Active" : "Quiet" };
     });
