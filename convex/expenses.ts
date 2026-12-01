@@ -33,7 +33,8 @@ export const add = mutation({
     if (!Number.isInteger(a.amount) || a.amount <= 0) throw new ConvexError("Enter the amount.");
     if (!isDay(a.day) || a.day > lagosToday()) throw new ConvexError("Pick the date it was spent (today or earlier).");
     const s = await settingsOf(ctx);
-    const status = a.amount > s.approvalLimit ? "pending" : "approved";
+    // The Director is the approver, so his own expenses count straight away.
+    const status = me.role === "director" || a.amount <= s.approvalLimit ? "approved" : "pending";
     await ctx.db.insert("expenses", { cat: a.cat, what: a.what.trim(), amount: a.amount, day: a.day, status, by: me._id });
     if (status === "pending") await queueMessage(ctx, "Director", `Approval needed: ${a.what.trim()}, ${N(a.amount)} (${a.cat}).`);
     await logActivity(ctx, me._id, `Added expense: ${a.what.trim()} ${N(a.amount)}`);
